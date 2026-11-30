@@ -8,7 +8,7 @@ module Api
 
       def show
         user = User.find(params[:id])
-        render json: { user: user_json(user) }
+        render json: { user: user_json(user, include_email: user == current_user) }
       rescue ActiveRecord::RecordNotFound
         render json: { errors: [ "User not found" ] }, status: :not_found
       end
@@ -17,22 +17,36 @@ module Api
         unless current_user.id == params[:id].to_i
           return render json: { errors: [ "You can only update your own account" ] }, status: :forbidden
         end
+        if update_with_password_params[:password].present?
+          if current_user.update_with_password(update_with_password_params)
+            render json: { user: user_json(current_user, include_email: true) }
+          else
+            render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+          end
 
-        if current_user.update(user_params)
-          render json: { user: user_json(current_user) }
         else
+          if current_user.update(user_params)
+          render json: { user: user_json(current_user, include_email: true) }
+          else
           render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+          end
         end
-      end
+        end
 
       private
+
+      def update_with_password_params
+        params.require(:user).permit(:current_password, :password, :password_confirmation)
+      end
 
       def user_params
         params.require(:user).permit(:first_name, :last_name)
       end
 
-      def user_json(user)
-        { id: user.id, first_name: user.first_name, last_name: user.last_name }
+      def user_json(user, include_email: false)
+        json = { id: user.id, first_name: user.first_name, last_name: user.last_name, created_at: user.created_at }
+        json[:email] = user.email if include_email
+        json
       end
     end
   end

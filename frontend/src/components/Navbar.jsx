@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Box, Burger, Button, Drawer, Group, Stack, ThemeIcon, Title } from '@mantine/core'
-import { IconLogout, IconMessageCircle2Filled, IconMessagesFilled, IconSettingsFilled, IconUsers } from '@tabler/icons-react'
+import { IconLogout, IconMessageCircle2Filled, IconMessagesFilled, IconSettingsFilled, IconUserCircle, IconUsers } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
 
 const links = [
     { to: '/chats', label: 'Chats', icon: IconMessagesFilled },
     { to: '/users', label: 'Users', icon: IconUsers },
+    { to: '/profile', label: 'Profile', icon: IconUserCircle },
     { to: '/settings', label: 'Settings', icon: IconSettingsFilled },
 ]
 

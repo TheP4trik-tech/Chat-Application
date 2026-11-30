@@ -4,6 +4,7 @@ import About from './pages/About.jsx'
 import Settings from './pages/Settings.jsx'
 import Users from './pages/Users.jsx'
 import Chats from './pages/Chats.jsx'
+import Profile from './pages/Profile.jsx'
 import Chat from './pages/Chat.jsx'
 import {Navigate, Route, Routes, useLocation} from "react-router";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
