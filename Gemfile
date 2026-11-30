@@ -10,7 +10,8 @@ gem "pg"
 # CORS
 gem "rack-cors"
 
-##
+## RabbitMQ
+gem "bunny"
 
 gem "devise-jwt"
 # Use the Puma web server [https://github.com/puma/puma]
