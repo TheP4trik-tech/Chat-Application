@@ -30,8 +30,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Domain model and invariants enforced at both DB and model layer:**
   - `Chat` belongs to `sender`/`recipient` (both `User`); a unique *unordered* pair is enforced by a DB partial index on `LEAST(sender_id, recipient_id), GREATEST(sender_id, recipient_id)` plus a matching model validation, and self-chats are blocked (`recipient_id != sender_id`).
   - `Message` validates that its `sender` is one of the chat's two participants.
-- **RabbitMQ is not implemented yet**, despite the project name — there's no `bunny` gem or publisher/consumer code in the codebase. Real-time delivery currently doesn't exist; the API is plain synchronous REST.
+- **RabbitMQ integration is in progress** — see "RabbitMQ / real-time delivery status" below for current state. The API itself remains plain synchronous REST regardless; RabbitMQ only affects *when* the recipient's browser finds out about a new message, never whether it got saved.
 - **Dev process orchestration** (`Procfile.dev`, run via `bin/dev`) starts Rails, Vite, and Postgres (`docker-compose up`, no `-d`, since foreman expects a foreground process per line) together.
+
+## RabbitMQ / real-time delivery status (as of 2026-12-03)
+
+Goal: `Message` rows are still always saved to Postgres synchronously as today; RabbitMQ + ActionCable are an additive path so the *other* chat participant sees a new message live, without polling/reloading. If this pipeline is ever down, nothing is lost — the message is already persisted — the recipient just falls back to seeing it on next page load.
+
+**Built so far:**
+- `config/initializers/rabbitmq.rb` creates one shared `Bunny::Session`, `RABBITMQ_CONNECTION = Bunny.new(ENV['BROKER_URL']); RABBITMQ_CONNECTION.start`, reused for the whole process lifetime (never recreated per message — CloudAMQP is a remote broker, reconnecting per-publish would be real added latency).
+- `app/services/rbmq_publisher.rb` (`RbmqPublisher`): `initialize(message:)` stores the payload; `publish` opens a fresh (cheap) channel on the shared connection, declares a topic exchange (`chat_exchange`), and publishes with a hardcoded routing key (`chat_message` — only one queue/consumer exists right now, so AMQP-level routing-key filtering isn't needed yet; `chat_id` just travels inside the JSON payload instead).
+- `Message#forward_message_to_rabbitmq`, wired via `after_create_commit` (not `after_save` — must wait until the transaction actually commits, or you can publish an event for a row that then rolls back). Payload: `id`, `chat_id`, `sender_id`, `content`, `created_at`.
+- Worker side (consumer) built: declares `chat_queue`, declares/references the same `chat_exchange`, binds with routing key `chat_message`, `queue.subscribe(block: true) { |delivery_info, properties, body| message = JSON.parse(body) }`. Runs as its own separate, Rails-booted process (rake task / `bin/rails runner`, not plain `ruby`) — booting Rails means it gets its own independent `RABBITMQ_CONNECTION` for free from the same initializer.
+- Env var is `BROKER_URL` (full CloudAMQP `amqps://user:pass@host/vhost` URI, passed directly to `Bunny.new` — not decomposed into host/port/user/vhost fields).
+
+**Not yet built / open design points:**
+- The worker's `subscribe` block doesn't call `ActionCable.server.broadcast` yet — channel class not created.
+- `app/channels/chat_channel.rb` doesn't exist yet. Plan: `stream_from "chat_#{chat_id}"`, matching whatever the worker broadcasts to.
+- **`ApplicationCable::Connection` JWT auth — not solved yet.** Default Devise/ActionCable examples assume cookie-based session auth (`cookies.encrypted[:user_id]`), which doesn't apply here (JWT lives in the frontend's `localStorage`, not a cookie, and isn't auto-attached to the WebSocket handshake). Plan: pass the JWT via the WebSocket's `Sec-WebSocket-Protocol` field (the only other client-controllable field besides the URL path — deliberately not a URL query param, since query strings commonly end up in plaintext server/proxy access logs even over `wss://`), then decode it server-side via `Warden::JWTAuth::UserDecoder#call(token, scope, aud)` (from the `warden-jwt_auth` gem devise-jwt depends on — this is the same decode+revocation-check logic already used for every existing JWT-authenticated controller request, just invoked directly instead of through the normal Warden middleware pipeline).
+- **`config/cable.yml`** currently has `development: adapter: async` — this only works *within a single process*, which breaks once the worker (a separate process from the web server) tries to broadcast. `solid_cable` is already in the `Gemfile`/used for `production` — switch `development` to use it too (or `postgresql`/`redis`; `solid_cable` needs no new infra since it's DB-backed and Postgres is already running).
+- **`Rails.application.config.action_cable.allowed_request_origins`** not yet configured — defaults to same-origin only (`http://localhost:3000` in dev), which excludes the Vite dev server's origin (`http://localhost:5173`). Same category of problem CORS already solves for the REST API, needed again here for WebSocket.
+- Frontend: `@rails/actioncable` not yet installed in `frontend/`. Plan: one `createConsumer(...)` call made once at login (persisted for the session, not per-page), separate from per-chat `.subscriptions.create(...)` calls made/torn down as the user navigates between chats.
+- Nothing in this pipeline has been run end-to-end yet — publisher and worker have each been written and reviewed individually, not tested together against the real CloudAMQP instance.
 
 ## Frontend status (as of 2026-11-26)
 

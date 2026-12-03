@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Box, Burger, Button, Drawer, Group, Stack, ThemeIcon, Title } from '@mantine/core'
 import { IconLogout, IconMessageCircle2Filled, IconMessagesFilled, IconSettingsFilled, IconUserCircle, IconUsers } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
+import { disconnectCable } from '../cable.js'
 
 const links = [
     { to: '/chats', label: 'Chats', icon: IconMessagesFilled },
@@ -18,6 +19,7 @@ function Navbar() {
 
     const handleLogout = async () => {
         await apiFetch('/api/v1/logout', { method: 'DELETE' })
+        disconnectCable()
         localStorage.removeItem('token')
         localStorage.removeItem('user')
         navigate('/auth')

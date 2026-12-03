@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { getCable } from './cable.js'
 import AuthPage from './pages/AuthPage.jsx'
 import About from './pages/About.jsx'
 import Settings from './pages/Settings.jsx'
@@ -26,6 +28,10 @@ function PageTransition({ children }) {
 
 function App() {
     const location = useLocation()
+
+    useEffect(() => {
+        getCable()
+    }, [])
 
     return(
     <AnimatePresence mode="wait">
