@@ -37,7 +37,37 @@ RSpec.describe "Api::V1::Users", type: :request do
     it "returns 422 for invalid update params" do
       patch "/api/v1/users/#{user.id}", params: { user: { first_name: "" } }, headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  describe "PATCH /api/v1/users/:id (password change)" do
+    def change_password(current_password:, headers:)
+      patch "/api/v1/users/#{user.id}",
+            params: { user: { current_password: current_password, password: "newpass123", password_confirmation: "newpass123" } },
+            headers: headers
+    end
+
+    it "changes the password and revokes existing tokens" do
+      old_headers = auth_headers_for(user)
+
+      change_password(current_password: "password123", headers: old_headers)
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.valid_password?("newpass123")).to be(true)
+
+      get "/api/v1/chats", headers: old_headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "keeps the password and existing tokens when the current password is wrong" do
+      old_headers = auth_headers_for(user)
+
+      change_password(current_password: "wrong-password", headers: old_headers)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.valid_password?("password123")).to be(true)
+
+      get "/api/v1/chats", headers: old_headers
+      expect(response).to have_http_status(:ok)
     end
   end
 
@@ -64,14 +94,14 @@ RSpec.describe "Api::V1::Users", type: :request do
     it "returns 422 and keeps the account when the password is wrong" do
       delete "/api/v1/users/#{user.id}", params: { password: "wrong-password" }, headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(User.exists?(user.id)).to be(true)
     end
 
     it "returns 422 and keeps the account when the password is missing" do
       delete "/api/v1/users/#{user.id}", headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(User.exists?(user.id)).to be(true)
     end
 

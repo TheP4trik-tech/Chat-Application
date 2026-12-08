@@ -20,6 +20,12 @@ RSpec.describe Chat, type: :model do
       expect { chat.destroy }.to change(Message, :count).by(-1)
     end
   end
+  it "allows a chat with a different user" do
+    user1 = create(:user)
+    create(:chat, sender: user1, recipient: create(:user))
+    new_chat = build(:chat, sender: user1, recipient: create(:user))
+    expect(new_chat).to be_valid
+  end
 
   describe 'custom validations' do
     it 'does not allow sender and recipient to be the same user' do
@@ -27,6 +33,13 @@ RSpec.describe Chat, type: :model do
       chat = build(:chat, sender: user, recipient: user)
 
       expect(chat).not_to be_valid
+    end
+    it "the database rejects a duplicate pair even without validations" do
+      user1 = create(:user)
+      user2 = create(:user)
+      create(:chat, sender: user1, recipient: user2)
+      duplicate = build(:chat, sender: user2, recipient: user1)
+      expect { duplicate.save(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
     it "does not allow a chat between two users who have already started a chat" do
     user1 = create(:user)

@@ -19,16 +19,19 @@ module Api
         end
         if update_with_password_params[:password].present?
           if current_user.update_with_password(update_with_password_params)
+            ## Invalidating user JWT, so that they will be logged out
+            User.revoke_jwt(nil, current_user)
             render json: { user: user_json(current_user, include_email: true) }
+
           else
-            render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+            render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
           end
 
         else
           if current_user.update(user_params)
           render json: { user: user_json(current_user, include_email: true) }
           else
-          render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
           end
         end
         end
@@ -39,7 +42,7 @@ module Api
           return render json: { errors: [ "You can only delete your own account" ] }, status: :forbidden
         end
         unless current_user.valid_password?(params[:password].to_s)
-          return render json: { errors: [ "Password is incorrect" ] }, status: :unprocessable_entity
+          return render json: { errors: [ "Password is incorrect" ] }, status: :unprocessable_content
         end
 
         current_user.destroy!

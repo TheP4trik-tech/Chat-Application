@@ -30,7 +30,7 @@ module Api
         if chat.save
           render json: { chat: chat_json(chat) }, status: :created
         else
-          render json: { errors: chat.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: chat.errors.full_messages }, status: :unprocessable_content
         end
       end
 

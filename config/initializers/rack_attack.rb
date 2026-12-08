@@ -26,6 +26,9 @@ end
 Rack::Attack.throttle("logins/ip", limit: 5, period: 60) do |req|
   req.ip if req.post? && req.path == "/api/v1/login"
 end
+Rack::Attack.throttle("logins/ip", limit: 20, period: 1.hour) do |req|
+  req.ip if req.post? && req.path == "/api/v1/login"
+end
 ## limiting signups
 Rack::Attack.throttle("signups/ip", limit: 5, period: 1.hour) do |req|
   req.ip if req.post? && req.path == "/api/v1/signup"

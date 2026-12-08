@@ -47,7 +47,7 @@ RSpec.describe "Api::V1::Messages", type: :request do
     it "returns 422 for blank content" do
       post "/api/v1/chats/#{chat.id}/messages", params: { content: "" }, headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns 404 for a chat the user is not part of" do

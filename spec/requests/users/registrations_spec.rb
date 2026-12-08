@@ -16,7 +16,7 @@ RSpec.describe "Users::Registrations", type: :request do
         user: { email: "", password: "password123", first_name: "A", last_name: "B" }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns 422 when password is missing" do
@@ -24,7 +24,7 @@ RSpec.describe "Users::Registrations", type: :request do
         user: { email: "new@example.com", password: "", first_name: "A", last_name: "B" }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns 422 when first_name or last_name is missing" do
@@ -32,7 +32,7 @@ RSpec.describe "Users::Registrations", type: :request do
         user: { email: "new@example.com", password: "password123", first_name: "", last_name: "" }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns 422 for a duplicate email" do
@@ -42,7 +42,7 @@ RSpec.describe "Users::Registrations", type: :request do
         user: { email: "taken@example.com", password: "password123", first_name: "A", last_name: "B" }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end

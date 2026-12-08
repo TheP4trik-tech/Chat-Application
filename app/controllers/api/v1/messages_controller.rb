@@ -18,7 +18,7 @@ module Api
         if message.save
           render json: { message: message_json(message) }, status: :created
         else
-          render json: { errors: message.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: message.errors.full_messages }, status: :unprocessable_content
         end
       end
 

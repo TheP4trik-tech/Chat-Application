@@ -57,7 +57,7 @@ RSpec.describe "Api::V1::Chats", type: :request do
     it "returns 422 when starting a chat with yourself" do
       post "/api/v1/chats", params: { recipient_id: user.id }, headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns the existing chat instead of creating a duplicate" do
@@ -75,7 +75,7 @@ RSpec.describe "Api::V1::Chats", type: :request do
     it "returns 422 for a nonexistent recipient" do
       post "/api/v1/chats", params: { recipient_id: 0 }, headers: auth_headers_for(user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end
