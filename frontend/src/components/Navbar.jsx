@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Box, Burger, Button, Drawer, Group, Stack, ThemeIcon, Title } from '@mantine/core'
 import { IconLogout, IconMessageCircle2Filled, IconMessagesFilled, IconSettingsFilled, IconUserCircle, IconUsers } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-import { disconnectCable } from '../cable.js'
+import { disconnectCable } from '../action_cable/cable.js'
 
 const links = [
     { to: '/chats', label: 'Chats', icon: IconMessagesFilled },

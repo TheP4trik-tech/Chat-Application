@@ -1,0 +1,17 @@
+- generic [ref=f1e2]:
+  - banner [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - heading "Chattero" [level=3] [ref=f1e9]
+      - generic [ref=f1e10]:
+        - link "Chats" [ref=f1e11]:
+          - /url: /chats
+        - link "Users" [ref=f1e18]:
+          - /url: /users
+        - link "Profile" [ref=f1e27]:
+          - /url: /profile
+        - link "Settings" [ref=f1e35]:
+          - /url: /settings
+        - button "Log out" [ref=f1e41]
+  - generic [ref=f1e55]:
+    - textbox "Type a message..." [ref=f1e56]
+    - button [disabled] [ref=f1e58]

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { getCable } from './cable.js'
+import { getCable } from './action_cable/cable.js'
 import AuthPage from './pages/AuthPage.jsx'
 import About from './pages/About.jsx'
 import Settings from './pages/Settings.jsx'
@@ -39,7 +39,7 @@ function App() {
             <Route path="/profile" element={<ProtectedRoute><Profile /> </ProtectedRoute>} />
             <Route path="/users" element={<ProtectedRoute><Users /> </ProtectedRoute>}  />
             <Route path="/chats" element={<ProtectedRoute><Chats /> </ProtectedRoute>} />
-            <Route path="/chat/:id" element={<ProtectedRoute><Chats /> </ProtectedRoute>} />
+            <Route path="/chat/:id" element={<ProtectedRoute><Chat /> </ProtectedRoute>} />
             <Route path="/auth" element={<PageTransition><AuthPage /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
             <Route index element={<Navigate to="/about" replace />} />

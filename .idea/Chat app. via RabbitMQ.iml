@@ -64,6 +64,7 @@
     <orderEntry type="library" scope="PROVIDED" name="devise-jwt (v0.13.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="diff-lcs (v1.6.2, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="dotenv (v3.2.0, RVM: ruby-3.3.14) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="dotenv-rails (v3.2.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="drb (v2.2.3, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="dry-auto_inject (v1.2.2, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="dry-configurable (v1.4.0, RVM: ruby-3.3.14) [gem]" level="application" />

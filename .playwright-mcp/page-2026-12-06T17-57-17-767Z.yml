@@ -1,0 +1,95 @@
+- generic [ref=e4]:
+  - banner [ref=e7]:
+    - generic [ref=e8]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /about
+        - paragraph [ref=e14]: Chattero
+      - button "Features" [ref=e16]
+      - generic [ref=e17]:
+        - button "Toggle color scheme" [ref=e18]
+        - link "Log in" [ref=e23]:
+          - /url: /auth
+  - generic [ref=e27]:
+    - generic [ref=e28]:
+      - generic [ref=e29]: Private messaging, made simple
+      - heading "Chattero is messaging, minus the noise." [level=1] [ref=e37]:
+        - generic [ref=e38]: Chattero
+        - generic [ref=e40]: is
+        - generic [ref=e42]: messaging,
+        - generic [ref=e44]: minus
+        - generic [ref=e46]: the
+        - generic [ref=e48]: noise.
+      - paragraph [ref=e50]: No feeds, no read-receipt theatrics, no ads. Just fast, private, one-on-one conversations with the people who matter.
+      - generic [ref=e51]:
+        - link "Get started free" [ref=e53]:
+          - /url: /auth
+        - button "See how it works" [ref=e60]
+      - paragraph [ref=e63]: ⚡ No setup headaches — just sign up and talk.
+    - generic [ref=e64]:
+      - paragraph [ref=e72]: Scoped to 2 people
+      - paragraph [ref=e80]: Instant delivery
+      - generic [ref=e82]:
+        - generic [ref=e84]:
+          - paragraph [ref=e86]: AM
+          - generic [ref=e87]:
+            - paragraph [ref=e88]: Alex Morgan
+            - paragraph [ref=e91]: Online
+        - paragraph [ref=e102]: AM
+  - paragraph [ref=e110]: Because the best conversations happen without an audience. Chattero keeps every chat private, simple, and just between the two of you.
+  - generic [ref=e112]:
+    - paragraph [ref=e118]: Instant delivery
+    - paragraph [ref=e124]: JWT-secured
+    - paragraph [ref=e133]: One-on-one, always
+    - paragraph [ref=e141]: Dark mode included
+    - paragraph [ref=e149]: Zero clutter
+    - paragraph [ref=e155]: Works on any device
+    - paragraph [ref=e161]: Instant delivery
+    - paragraph [ref=e167]: JWT-secured
+    - paragraph [ref=e176]: One-on-one, always
+    - paragraph [ref=e184]: Dark mode included
+    - paragraph [ref=e192]: Zero clutter
+    - paragraph [ref=e198]: Works on any device
+  - generic [ref=e199]:
+    - generic [ref=e200]:
+      - generic [ref=e201]: Why Chattero
+      - heading "Built to get out of your way" [level=2] [ref=e203]
+      - paragraph [ref=e204]: Every feature exists to make one conversation feel effortless — nothing more, nothing less.
+    - generic [ref=e205]:
+      - generic [ref=e212]:
+        - heading "Real-time feel" [level=3] [ref=e213]
+        - paragraph [ref=e214]: Messages land the moment you hit send — no refresh, no spinner, no waiting around. Conversations should flow, not load.
+      - generic [ref=e221]:
+        - heading "Secure by default" [level=3] [ref=e222]
+        - paragraph [ref=e223]: Every chat is scoped to exactly two people and backed by JWT-based auth under the hood, so there's no guessing who can read what.
+      - generic [ref=e232]:
+        - heading "Simple & fast" [level=3] [ref=e233]
+        - paragraph [ref=e234]: No algorithmic feed, no read-receipt theatrics. Just you and the person you are talking to.
+      - generic [ref=e243]:
+        - heading "Easy on the eyes" [level=3] [ref=e244]
+        - paragraph [ref=e245]: Full dark mode support that follows your system, so late-night chats stay comfortable.
+  - generic [ref=e246]:
+    - generic [ref=e247]:
+      - generic [ref=e248]: How it works
+      - heading "From sign up to first message in under a minute" [level=2] [ref=e250]
+    - generic [ref=e251]:
+      - generic [ref=e253]:
+        - paragraph [ref=e254]: "01"
+        - heading "Create your account" [level=3] [ref=e259]
+        - paragraph [ref=e260]: Sign up in seconds — just an email and a password. No forms, no fuss.
+      - generic [ref=e262]:
+        - paragraph [ref=e263]: "02"
+        - heading "Find someone to talk to" [level=3] [ref=e268]
+        - paragraph [ref=e269]: Search the people you already know and open a conversation instantly.
+      - generic [ref=e271]:
+        - paragraph [ref=e272]: "03"
+        - heading "Just start chatting" [level=3] [ref=e276]
+        - paragraph [ref=e277]: No noise, no feed, no distractions — only the conversation that matters.
+  - generic [ref=e280]:
+    - heading "Ready to start chatting?" [level=2] [ref=e281]
+    - paragraph [ref=e282]: Create a free account and send your first message in less than a minute.
+    - link "Create free account" [ref=e284]:
+      - /url: /auth
+  - generic [ref=e292]:
+    - paragraph [ref=e297]: Chattero
+    - paragraph [ref=e298]: Built with Rails & React
+  - button "Back to Top" [ref=e299] [cursor=pointer]

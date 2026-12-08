@@ -11,10 +11,11 @@ class RabbitmqSubscriber
     begin
     queue.subscribe(block: true) do |delivery_info, properties, body|
       message = JSON.parse(body)
+      ActionCable.server.broadcast("chat_#{message["chat_id"]}", message)
     end
     rescue Interrupt
       channel.close
-      connection.close
+      @connection.close
     end
   end
 end

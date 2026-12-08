@@ -21,7 +21,8 @@ class Message < ApplicationRecord
                               chat_id: chat.id,
                               sender_id: sender.id,
                               content: content,
-                              created_at: created_at
+                              created_at: created_at,
+                              id: id
 
                             }
     ).publish

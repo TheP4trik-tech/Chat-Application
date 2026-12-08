@@ -60,13 +60,16 @@ RSpec.describe "Api::V1::Chats", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
     end
 
-    it "returns 422 for a duplicate chat between the same two users" do
+    it "returns the existing chat instead of creating a duplicate" do
       recipient = create(:user)
-      create(:chat, sender: user, recipient: recipient)
+      existing = create(:chat, sender: recipient, recipient: user)
 
-      post "/api/v1/chats", params: { recipient_id: recipient.id }, headers: auth_headers_for(user)
+      expect {
+        post "/api/v1/chats", params: { recipient_id: recipient.id }, headers: auth_headers_for(user)
+      }.not_to change(Chat, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["chat"]["id"]).to eq(existing.id)
     end
 
     it "returns 422 for a nonexistent recipient" do

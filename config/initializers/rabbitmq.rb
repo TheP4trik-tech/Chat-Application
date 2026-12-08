@@ -1,2 +1,3 @@
+require "dotenv"
 RABBITMQ_CONNECTION = Bunny.new(ENV["BROKER_URL"])
 RABBITMQ_CONNECTION.start

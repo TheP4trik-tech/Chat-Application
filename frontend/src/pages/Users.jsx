@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Avatar, Box, Button, Container, Group, Paper, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core'
 import { IconMessageCircle2, IconSearch } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
@@ -25,6 +26,26 @@ function formatJoinedDate(dateString) {
 function Users() {
     const [users, setUsers] = useState([])
     const [search, setSearch] = useState('')
+    const [openingId, setOpeningId] = useState(null)
+    const navigate = useNavigate()
+
+    // Backend returns the existing chat if there already is one, otherwise creates it
+    const openChat = async (recipientId) => {
+        setOpeningId(recipientId)
+        try {
+            const response = await apiFetch('/api/v1/chats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ recipient_id: recipientId }),
+            })
+            if (response.ok) {
+                const data = await response.json()
+                navigate(`/chat/${data.chat.id}`)
+            }
+        } finally {
+            setOpeningId(null)
+        }
+    }
 
     useEffect(() => {
         apiFetch('/api/v1/users')
@@ -69,7 +90,8 @@ function Users() {
                                     radius="md"
                                     variant="light"
                                     color="blue"
-                                    disabled
+                                    loading={openingId === user.id}
+                                    onClick={() => openChat(user.id)}
                                     leftSection={<IconMessageCircle2 size={16} />}
                                 >
                                     Chat

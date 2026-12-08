@@ -27,6 +27,11 @@ module ChatAppViaRabbitMq
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use ActionDispatch::Session::CacheStore
 
+    # Vite dev server runs on a different origin than Rails; ActionCable rejects
+    # cross-origin WebSocket handshakes by default, same category of problem CORS
+    # already solves for the REST API.
+    config.action_cable.allowed_request_origins = [ "http://localhost:5173" ]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
