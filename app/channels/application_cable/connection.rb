@@ -1,7 +1,5 @@
 module ApplicationCable
   class Connection < ActionCable::Connection::Base
-    rescue_from StandardError, with: :report_error
-
     identified_by :current_user
 
     def subscribed
@@ -25,11 +23,6 @@ module ApplicationCable
     def jwt_from_subprotocol
       offered = request.headers["Sec-WebSocket-Protocol"]&.split(",")&.map(&:strip)
       offered&.find { |protocol| !protocol.start_with?("actioncable-") }
-    end
-
-    private
-    def report_error(e)
-      SomeExternalBugtrackingService.notify(e)
     end
   end
 end

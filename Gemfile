@@ -39,7 +39,12 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Use environment variables to configure your application
 gem "dotenv-rails"
+
+# In your Gemfile
+## Limits requests per second for an IP address
+gem "rack-attack", "~> 6.8"
 
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]

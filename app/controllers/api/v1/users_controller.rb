@@ -33,13 +33,13 @@ module Api
         end
         end
 
-      # Deleting an account requires typing your own email as confirmation
+      # Deleting an account requires re-entering your current password
       def destroy
         unless current_user.id == params[:id].to_i
           return render json: { errors: [ "You can only delete your own account" ] }, status: :forbidden
         end
-        unless params[:email].to_s.strip.casecmp?(current_user.email)
-          return render json: { errors: [ "Email does not match your account" ] }, status: :unprocessable_entity
+        unless current_user.valid_password?(params[:password].to_s)
+          return render json: { errors: [ "Password is incorrect" ] }, status: :unprocessable_entity
         end
 
         current_user.destroy!

@@ -26,5 +26,7 @@ class Message < ApplicationRecord
 
                             }
     ).publish
+  rescue StandardError => e
+    Rails.logger.error "Error forwarding message to RabbitMQ: #{e.message}, id: #{id}, #{e.class}"
   end
 end

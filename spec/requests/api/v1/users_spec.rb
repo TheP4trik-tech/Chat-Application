@@ -42,10 +42,10 @@ RSpec.describe "Api::V1::Users", type: :request do
   end
 
   describe "DELETE /api/v1/users/:id" do
-    it "deletes the account when the email matches" do
+    it "deletes the account when the password is correct" do
       user # create before counting
       expect {
-        delete "/api/v1/users/#{user.id}", params: { email: user.email.upcase }, headers: auth_headers_for(user)
+        delete "/api/v1/users/#{user.id}", params: { password: "password123" }, headers: auth_headers_for(user)
       }.to change(User, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)
@@ -55,14 +55,21 @@ RSpec.describe "Api::V1::Users", type: :request do
       chat = create(:chat, sender: user)
       create(:message, chat: chat, sender: user)
 
-      delete "/api/v1/users/#{user.id}", params: { email: user.email }, headers: auth_headers_for(user)
+      delete "/api/v1/users/#{user.id}", params: { password: "password123" }, headers: auth_headers_for(user)
 
       expect(Chat.exists?(chat.id)).to be(false)
       expect(Message.where(chat_id: chat.id)).to be_empty
     end
 
-    it "returns 422 and keeps the account when the email does not match" do
-      delete "/api/v1/users/#{user.id}", params: { email: "wrong@example.com" }, headers: auth_headers_for(user)
+    it "returns 422 and keeps the account when the password is wrong" do
+      delete "/api/v1/users/#{user.id}", params: { password: "wrong-password" }, headers: auth_headers_for(user)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(User.exists?(user.id)).to be(true)
+    end
+
+    it "returns 422 and keeps the account when the password is missing" do
+      delete "/api/v1/users/#{user.id}", headers: auth_headers_for(user)
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(User.exists?(user.id)).to be(true)
@@ -71,7 +78,7 @@ RSpec.describe "Api::V1::Users", type: :request do
     it "forbids deleting another user's account" do
       other_user = create(:user)
 
-      delete "/api/v1/users/#{other_user.id}", params: { email: other_user.email }, headers: auth_headers_for(user)
+      delete "/api/v1/users/#{other_user.id}", params: { password: "password123" }, headers: auth_headers_for(user)
 
       expect(response).to have_http_status(:forbidden)
       expect(User.exists?(other_user.id)).to be(true)

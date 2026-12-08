@@ -55,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `POST /api/v1/chats` with a `recipient_id` you already have a chat with returns that existing chat (200) instead of a 422, so "open chat" buttons can always POST.
 - `GET /api/v1/chats` returns each chat with `other_user` and `last_message`, newest activity first.
-- `DELETE /api/v1/users/:id` requires `email` matching the account (case-insensitive); destroys the user and, via `dependent: :destroy`, their chats and those chats' messages.
+- `DELETE /api/v1/users/:id` requires the account's current `password` (checked with `valid_password?`); destroys the user and, via `dependent: :destroy`, their chats and those chats' messages.
 - Message content limit is **1000 characters** (`Message` validation); the frontend mirrors it in `Chat.jsx` (`MAX_LENGTH`) — change both together.
 - Devise returns failed-login errors as JSON (`{ "error": "..." }`) only when the request sends `Accept: application/json`; `AuthPage.jsx` does. Signup errors come as `{ "errors": [...] }`.
 
@@ -69,7 +69,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `utils/time.js`: all date formatting (bubble time `11:23` today / `28.10` older, day separators, chat-list times).
   - `utils/currentUser.js`: `getCurrentUser()` (safe read of `localStorage.user`) and `clearSession()` (disconnect cable + remove token/user).
 - **Navbar**: glass top bar (`--app-top-h`) with desktop pill nav, theme toggle, avatar menu; below Mantine's `sm` breakpoint a fixed bottom tab bar (`--app-bottom-h`). Those CSS variables live in `index.css`; full-height pages (the chat window) size themselves with `calc(100dvh - var(--app-top-h) - var(--app-bottom-h))`.
-- **Pages**: `Chats` (live-updating list), `Chat` (route component renders `<ChatRoom key={id}>` so switching chats resets state; header, day separators, character meter, Enter to send / Shift+Enter newline), `Users` (People — cards say "Open chat" if a chat exists), `Profile` (name + password), `Settings` (Light/Dark/System + delete account with email confirmation modal).
+- **Pages**: `Chats` (live-updating list), `Chat` (route component renders `<ChatRoom key={id}>` so switching chats resets state; header, day separators, character meter, Enter to send / Shift+Enter newline), `Users` (People — cards say "Open chat" if a chat exists), `Profile` (name + password), `Settings` (Light/Dark/System + delete account with password confirmation modal).
 - `localStorage` holds `token` (`"Bearer …"`) and `user` (`{ id, first_name, last_name }`); `Profile` rewrites `user` after a name change.
 - Uses `@mantine/core` for UI (not Tailwind/shadcn) and `framer-motion` for animation. Dark mode is wired via Mantine's `useMantineColorScheme()`; custom backgrounds use the CSS `light-dark()` function to adapt, since Mantine's own color-shade variables (`gray-0`..`gray-9`) do *not* shift between light/dark — use the semantic tokens (`--mantine-color-default`, `--mantine-color-default-border`) for anything that should adapt.
 - Design of the public pages (About/Auth) has gone through several iterations; the logged-in app now follows the same palette and should stay visually consistent with it.

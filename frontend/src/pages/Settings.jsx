@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Alert, Box, Button, Center, Group, List, Modal, SegmentedControl, Stack, Text, TextInput, ThemeIcon, useMantineColorScheme } from '@mantine/core'
+import { Alert, Box, Button, Center, Group, List, Modal, PasswordInput, SegmentedControl, Stack, Text, ThemeIcon, useMantineColorScheme } from '@mantine/core'
 import {
     IconAlertCircleFilled,
     IconAlertTriangleFilled,
@@ -46,34 +46,23 @@ function AppearanceCard() {
 
 function DeleteAccountCard() {
     const navigate = useNavigate()
-    const [email, setEmail] = useState(null)
     const [opened, setOpened] = useState(false)
-    const [typedEmail, setTypedEmail] = useState('')
+    const [password, setPassword] = useState('')
     const [error, setError] = useState(null)
     const [deleting, setDeleting] = useState(false)
 
-    // The account's real email (only you get it back from /users/:id for yourself)
-    useEffect(() => {
-        const id = getCurrentUser()?.id
-        if (!id) return
-        apiFetch(`/api/v1/users/${id}`)
-            .then(response => response.json())
-            .then(data => setEmail(data.user?.email ?? null))
-    }, [])
-
-    // The button only unlocks once the typed email matches. The backend checks it again,
-    // because anything in the browser can be bypassed.
-    const matches = email !== null && typedEmail.trim().toLowerCase() === email.toLowerCase()
+    // Only the backend can check the password, so the button just waits for something to be typed
+    const canSubmit = password.length > 0
 
     const closeModal = () => {
         setOpened(false)
-        setTypedEmail('')
+        setPassword('')
         setError(null)
     }
 
     const handleDelete = async (e) => {
         e.preventDefault()
-        if (!matches || deleting) return
+        if (!canSubmit || deleting) return
 
         setDeleting(true)
         setError(null)
@@ -81,7 +70,7 @@ function DeleteAccountCard() {
             const response = await apiFetch(`/api/v1/users/${getCurrentUser().id}`, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: typedEmail.trim() }),
+                body: JSON.stringify({ password }),
             })
             if (response.ok) {
                 clearSession()
@@ -149,17 +138,12 @@ function DeleteAccountCard() {
                             </Alert>
                         )}
 
-                        <TextInput
-                            label={
-                                <Text span size="sm">
-                                    Type <Text span fw={700}>{email ?? 'your email'}</Text> to confirm
-                                </Text>
-                            }
-                            placeholder={email ?? ''}
+                        <PasswordInput
+                            label="Enter your password to confirm"
                             radius="md"
-                            value={typedEmail}
-                            onChange={(e) => setTypedEmail(e.target.value)}
-                            autoComplete="off"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            autoComplete="current-password"
                             data-autofocus
                         />
 
@@ -167,7 +151,7 @@ function DeleteAccountCard() {
                             <Button variant="default" radius="xl" onClick={closeModal}>
                                 Cancel
                             </Button>
-                            <Button type="submit" color="red" radius="xl" disabled={!matches} loading={deleting} leftSection={<IconTrash size={16} />}>
+                            <Button type="submit" color="red" radius="xl" disabled={!canSubmit} loading={deleting} leftSection={<IconTrash size={16} />}>
                                 Delete forever
                             </Button>
                         </Group>
