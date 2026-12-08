@@ -9,3 +9,43 @@ body {
 #root {
   min-height: 100svh;
 }
+
+/* Heights of the logged-in app's navigation.
+   Pages use these so the chat window fits exactly between the bars.
+   48em = Mantine's "sm" breakpoint, where the mobile bottom tab bar appears. */
+:root {
+  --app-top-h: 64px;
+  --app-bottom-h: 0px;
+}
+
+@media (max-width: 48em) {
+  :root {
+    --app-bottom-h: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Hover highlight for rows in the chat list */
+.chat-row {
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.chat-row:hover {
+  background-color: light-dark(rgba(18, 184, 134, 0.07), rgba(255, 255, 255, 0.05));
+}
+
+.chat-row:active {
+  transform: scale(0.995);
+}
+
+/* The chat "window": rounded card on desktop, edge-to-edge on phones */
+.chat-window {
+  border-radius: var(--mantine-radius-lg);
+}
+
+@media (max-width: 48em) {
+  .chat-window {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+}

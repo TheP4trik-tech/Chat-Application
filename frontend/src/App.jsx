@@ -26,6 +26,8 @@ function PageTransition({ children }) {
     )
 }
 
+const PUBLIC_PATHS = ['/auth', '/about']
+
 function App() {
     const location = useLocation()
 
@@ -33,13 +35,21 @@ function App() {
         getCable()
     }, [])
 
+    // Public pages animate in/out as whole pages (key = their path).
+    // All logged-in pages share one key, so the layout (navbar) stays mounted
+    // and only the page inside it changes.
+    const routesKey = PUBLIC_PATHS.includes(location.pathname) ? location.pathname : 'app'
+
     return(
     <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-            <Route path="/profile" element={<ProtectedRoute><Profile /> </ProtectedRoute>} />
-            <Route path="/users" element={<ProtectedRoute><Users /> </ProtectedRoute>}  />
-            <Route path="/chats" element={<ProtectedRoute><Chats /> </ProtectedRoute>} />
-            <Route path="/chat/:id" element={<ProtectedRoute><Chat /> </ProtectedRoute>} />
+        <Routes location={location} key={routesKey}>
+            <Route element={<ProtectedRoute />}>
+                <Route path="/chats" element={<Chats />} />
+                <Route path="/chat/:id" element={<Chat />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/settings" element={<Settings />} />
+            </Route>
             <Route path="/auth" element={<PageTransition><AuthPage /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
             <Route index element={<Navigate to="/about" replace />} />

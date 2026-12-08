@@ -2,7 +2,7 @@ class Message < ApplicationRecord
   belongs_to :chat
   belongs_to :sender, class_name: "User"
 
-  validates :content, presence: true, length: { minimum: 1, maximum: 255 }
+  validates :content, presence: true, length: { minimum: 1, maximum: 1000 }
   validate :message_sender_must_be_in_chat
 
   ## Sending message to rabbitmq

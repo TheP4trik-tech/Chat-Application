@@ -1,0 +1,757 @@
+- generic [active] [ref=f8e1]:
+  - link "Skip to main content" [ref=f8e2] [cursor=pointer]:
+    - /url: "#main_focusable"
+  - banner:
+    - navigation "Primary Navigation" [ref=f8e4]:
+      - generic [ref=f8e5]:
+        - link "Slack" [ref=f8e7] [cursor=pointer]:
+          - /url: https://slack.com/
+          - img "Slack" [ref=f8e8]
+        - navigation [ref=f8e9]:
+          - list [ref=f8e10]:
+            - listitem [ref=f8e11]:
+              - button "Product" [ref=f8e12] [cursor=pointer]
+            - listitem [ref=f8e13]:
+              - button "Solutions" [ref=f8e14] [cursor=pointer]
+            - listitem [ref=f8e15]:
+              - link "Enterprise" [ref=f8e16] [cursor=pointer]:
+                - /url: https://slack.com/enterprise
+            - listitem [ref=f8e19]:
+              - button "Resources" [ref=f8e20] [cursor=pointer]
+            - listitem [ref=f8e21]:
+              - link "Pricing" [ref=f8e22] [cursor=pointer]:
+                - /url: https://slack.com/pricing
+          - button "Search" [ref=f8e25] [cursor=pointer]
+          - generic [ref=f8e28]:
+            - link "Sign in" [ref=f8e29] [cursor=pointer]:
+              - /url: https://slack.com/signin
+            - link "Request a demo" [ref=f8e30] [cursor=pointer]:
+              - /url: https://slack.com/contact-sales
+            - link "Get started" [ref=f8e31] [cursor=pointer]:
+              - /url: https://slack.com/get-started?entry_point=nav_menu
+  - main [ref=f8e32]:
+    - generic [ref=f8e33]:
+      - generic [ref=f8e36]:
+        - text: Slack provides the infrastructure to distribute trusted agents at scale.
+        - link "Learn more" [ref=f8e37] [cursor=pointer]:
+          - /url: /resources/why-use-slack/ai-agent-infrastructure
+      - button "Hide announcement" [ref=f8e41] [cursor=pointer]:
+        - img "Hide announcement" [ref=f8e42]
+    - generic [ref=f8e44]:
+      - generic [ref=f8e45]:
+        - heading "All your people and AI agents working together" [level=1] [ref=f8e46]
+        - paragraph [ref=f8e47]: Slack connects your team. Slackbot multiplies what they can do.
+        - generic [ref=f8e48]:
+          - link "Get started" [ref=f8e49] [cursor=pointer]:
+            - /url: https://slack.com/get-started?entry_point=home_page
+          - link "Find your plan" [ref=f8e50] [cursor=pointer]:
+            - /url: https://slack.com/pricing
+        - generic [ref=f8e51]:
+          - paragraph [ref=f8e52]: Trusted by top teams
+          - list [ref=f8e55]:
+            - listitem [ref=f8e56]:
+              - img "GM Logo" [ref=f8e57]
+            - listitem [ref=f8e58]:
+              - img "OpenAI Logo" [ref=f8e59]
+            - listitem [ref=f8e60]:
+              - img "Target Logo" [ref=f8e61]
+            - listitem [ref=f8e62]:
+              - img "Paramount Logo" [ref=f8e63]
+            - listitem [ref=f8e64]:
+              - img "Stripe Logo" [ref=f8e65]
+            - listitem [ref=f8e66]:
+              - img "IBM Logo" [ref=f8e67]
+        - generic [ref=f8e68]:
+          - generic "A user runs a deep research prompt with Slackbot to see where their pipeline is at risk" [ref=f8e69]
+          - button "Pause animation" [ref=f8e70] [cursor=pointer]
+      - generic [ref=f8e76]:
+        - button "Ask Slackbot" [ref=f8e78] [cursor=pointer]
+        - button "Close deals" [ref=f8e80] [cursor=pointer]
+        - button "Plan launches" [ref=f8e82] [cursor=pointer]
+        - button "Chat with clients" [ref=f8e84] [cursor=pointer]
+        - button "Automate tasks" [ref=f8e86] [cursor=pointer]
+    - generic [ref=f8e88]:
+      - heading "Reimagine what’s possible with AI and agents" [level=2] [ref=f8e89]
+      - generic [ref=f8e90]: AI in Slack delivers action, not just answers. It’s tapped into the full context of your business, making every connected app and agent smarter in the process.
+      - generic [ref=f8e92]:
+        - generic [ref=f8e94]:
+          - generic "Slackbot builds an interactive pipeline forecast as a Slackforce Surface from a single prompt" [ref=f8e97]
+          - navigation [ref=f8e98]:
+            - button "Turn data into action with Slackforce Surfaces New" [ref=f8e100] [cursor=pointer]:
+              - strong [ref=f8e102]: Turn data into action with Slackforce Surfaces
+              - generic [ref=f8e103]: New
+            - button "Automate tasks using Slackbot Skills New" [ref=f8e105] [cursor=pointer]:
+              - strong [ref=f8e107]: Automate tasks using Slackbot Skills
+              - generic [ref=f8e108]: New
+            - button "Build together in channels with Slack Code New" [ref=f8e110] [cursor=pointer]:
+              - strong [ref=f8e112]: Build together in channels with Slack Code
+              - generic [ref=f8e113]: New
+            - button [ref=f8e115] [cursor=pointer]:
+              - strong [ref=f8e117]: Track and update sales pipelines with Slack CRM
+            - button [ref=f8e119] [cursor=pointer]:
+              - strong [ref=f8e121]: Get fast answers with Claude
+        - button "Pause animation" [ref=f8e122] [cursor=pointer]
+    - generic [ref=f8e129]:
+      - generic [ref=f8e130]:
+        - generic [ref=f8e131]:
+          - heading "What’s new in Slack" [level=2] [ref=f8e132]
+          - link "See all updates" [ref=f8e133] [cursor=pointer]:
+            - /url: https://slack.com/whats-new
+        - generic [ref=f8e134]:
+          - button "Previous slide" [disabled]
+          - button "Next slide" [ref=f8e135] [cursor=pointer]
+      - generic [ref=f8e139]:
+        - group "1 / 10" [ref=f8e140]:
+          - link [ref=f8e141] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_slack_code
+            - figure
+            - region "Feature Enhancement, Slack Code PR lifecycle Review and merge pull requests without leaving your code channel.," [ref=f8e142]:
+              - generic [aria-hidden] [ref=f8e143]: Link may open in new tab
+              - generic [ref=f8e144]: Feature Enhancement
+              - heading "Slack Code PR lifecycle" [level=3] [ref=f8e145]
+              - paragraph [ref=f8e146]: Review and merge pull requests without leaving your code channel.
+        - group "2 / 10" [ref=f8e147]:
+          - link [ref=f8e148] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_agentic_swarming
+            - figure
+            - region "New Feature, Agentic Swarming in Slack with Service Cloud Swarming just got smarter, and a lot more connected to your cases.," [ref=f8e149]:
+              - generic [aria-hidden] [ref=f8e150]: Link may open in new tab
+              - generic [ref=f8e151]: New Feature
+              - heading "Agentic Swarming in Slack with Service Cloud" [level=3] [ref=f8e152]
+              - paragraph [ref=f8e153]: Swarming just got smarter, and a lot more connected to your cases.
+        - group "3 / 10" [ref=f8e154]:
+          - link [ref=f8e155] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_create_audio
+            - figure
+            - region "New Feature, Create Audio Clips with Slackbot Turn text into a narrated audio clip you can play right in Slack.," [ref=f8e156]:
+              - generic [aria-hidden] [ref=f8e157]: Link may open in new tab
+              - generic [ref=f8e158]: New Feature
+              - heading "Create Audio Clips with Slackbot" [level=3] [ref=f8e159]
+              - paragraph [ref=f8e160]: Turn text into a narrated audio clip you can play right in Slack.
+        - group "4 / 10" [ref=f8e161]:
+          - link [ref=f8e162] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_salesforce_tasks
+            - figure
+            - region "New Feature, Salesforce tasks in Slack To-Do's with Slack CRM Your Salesforce tasks now show up as Slack to-dos, automatically.," [ref=f8e163]:
+              - generic [aria-hidden] [ref=f8e164]: Link may open in new tab
+              - generic [ref=f8e165]: New Feature
+              - heading "Salesforce tasks in Slack To-Do's with Slack CRM" [level=3] [ref=f8e166]
+              - paragraph [ref=f8e167]: Your Salesforce tasks now show up as Slack to-dos, automatically.
+        - group "5 / 10" [ref=f8e168]:
+          - link [ref=f8e169] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_new_agents
+            - figure
+            - region "New Feature, New Agents Session view Find every code channel faster with Agent Sessions in your Home sidebar.," [ref=f8e170]:
+              - generic [aria-hidden] [ref=f8e171]: Link may open in new tab
+              - generic [ref=f8e172]: New Feature
+              - heading "New Agents Session view" [level=3] [ref=f8e173]
+              - paragraph [ref=f8e174]: Find every code channel faster with Agent Sessions in your Home sidebar.
+        - group "6 / 10" [ref=f8e175]:
+          - link [ref=f8e176] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_create_code
+            - figure
+            - region "Feature Enhancement, Create code channel step in Workflow Builder Start a code channel from any workflow, with the agent of your choice.," [ref=f8e177]:
+              - generic [aria-hidden] [ref=f8e178]: Link may open in new tab
+              - generic [ref=f8e179]: Feature Enhancement
+              - heading "Create code channel step in Workflow Builder" [level=3] [ref=f8e180]
+              - paragraph [ref=f8e181]: Start a code channel from any workflow, with the agent of your choice.
+        - group "7 / 10" [ref=f8e182]:
+          - link [ref=f8e183] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_human_review
+            - figure
+            - region "Feature Enhancement, Human review for AI-generated content in Workflow Builder Add a human check before AI-generated content goes any further.," [ref=f8e184]:
+              - generic [aria-hidden] [ref=f8e185]: Link may open in new tab
+              - generic [ref=f8e186]: Feature Enhancement
+              - heading "Human review for AI-generated content in Workflow Builder" [level=3] [ref=f8e187]
+              - paragraph [ref=f8e188]: Add a human check before AI-generated content goes any further.
+        - group "8 / 10" [ref=f8e189]:
+          - link [ref=f8e190] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_surface_enhancements
+            - figure
+            - region "Feature Enhancement, Surface enhancements Get a clearer look at how Slackbot built your Surface, and shape it.," [ref=f8e191]:
+              - generic [aria-hidden] [ref=f8e192]: Link may open in new tab
+              - generic [ref=f8e193]: Feature Enhancement
+              - heading "Surface enhancements" [level=3] [ref=f8e194]
+              - paragraph [ref=f8e195]: Get a clearer look at how Slackbot built your Surface, and shape it.
+        - group "9 / 10" [ref=f8e196]:
+          - link [ref=f8e197] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_slackbot_and
+            - figure
+            - region "New Feature, Slackbot and member analytics APIs New analytics APIs give you a clearer picture of Slackbot and member usage.," [ref=f8e198]:
+              - generic [aria-hidden] [ref=f8e199]: Link may open in new tab
+              - generic [ref=f8e200]: New Feature
+              - heading "Slackbot and member analytics APIs" [level=3] [ref=f8e201]
+              - paragraph [ref=f8e202]: New analytics APIs give you a clearer picture of Slackbot and member usage.
+        - group "10 / 10" [ref=f8e203]:
+          - link [ref=f8e204] [cursor=pointer]:
+            - /url: https://slack.com/whats-new#113026_ai_huddle
+            - figure
+            - region "Feature Enhancement, AI huddle notes without transcription Admins can now choose AI huddle notes without keeping a transcript.," [ref=f8e205]:
+              - generic [aria-hidden] [ref=f8e206]: Link may open in new tab
+              - generic [ref=f8e207]: Feature Enhancement
+              - heading "AI huddle notes without transcription" [level=3] [ref=f8e208]
+              - paragraph [ref=f8e209]: Admins can now choose AI huddle notes without keeping a transcript.
+    - generic [ref=f8e210]:
+      - button "Knowledge" [ref=f8e211] [cursor=pointer]
+      - button "People" [ref=f8e212] [cursor=pointer]
+      - button "Process" [ref=f8e213] [cursor=pointer]
+      - button "Platform" [ref=f8e214] [cursor=pointer]
+    - generic [ref=f8e215]:
+      - generic [ref=f8e217]:
+        - generic [ref=f8e218]: Give everyone instant context
+        - generic [ref=f8e219]: Get access to every file, decision, and conversation, so you can build on past work instead of recreating it.
+        - generic [ref=f8e220]:
+          - generic [ref=f8e221]:
+            - generic [ref=f8e222]:
+              - generic [ref=f8e225] [cursor=pointer]:
+                - generic [ref=f8e226]: "Meet Slackbot: AI for the whole team"
+                - generic [ref=f8e227]: Slackbot knows your whole business and coordinates work across every connected app and agent. Now it works in channels too, so one person’s answer becomes the whole team’s.
+                - link "Learn more about Slackbot" [ref=f8e228]:
+                  - /url: https://slack.com/features/slackbot
+              - generic [ref=f8e231] [cursor=pointer]:
+                - generic [ref=f8e232]: One search to rule them all.
+                - generic: AI-powered search puts your company’s entire memory at your fingertips.
+              - generic [ref=f8e235] [cursor=pointer]:
+                - generic [ref=f8e236]: "Slack CRM: the new conversational CRM"
+                - generic: Introducing Slack CRM, powered by Slackbot, your AI teammate. Capture contacts and move deals forward, right from your conversations.
+            - generic [ref=f8e238]:
+              - generic [ref=f8e239]: 5 hours
+              - generic [ref=f8e240]:
+                - text: average time saved weekly with Slackbot
+                - superscript [ref=f8e241]: "1"
+          - generic [ref=f8e242]:
+            - generic [ref=f8e243]:
+              - img "Slackbot is tagged in a channel and provides a summary of an ongoing incident"
+            - generic:
+              - img "Slack UI displays an AI answer to a search query."
+            - generic:
+              - img "Slackbot responds to a question about upsell opportunities by pulling from Salesforce, Data 360, Tableau, and upcoming meetings"
+      - generic [ref=f8e245]:
+        - generic [ref=f8e246]: Let your people connect like people
+        - generic [ref=f8e247]: Slack’s conversational UI makes collaborating more approachable, whether you're working with a colleague or an agent.
+        - generic [ref=f8e248]:
+          - generic [ref=f8e249]:
+            - generic [ref=f8e250]:
+              - generic [ref=f8e253] [cursor=pointer]:
+                - generic [ref=f8e254]: It all starts with a channel.
+                - generic [ref=f8e255]: Channels are flexible, transparent spaces for working with your team, AI assistants, and agents.
+                - link "Learn about channels" [ref=f8e256]:
+                  - /url: https://slack.com/features/channels
+              - generic [ref=f8e259] [cursor=pointer]:
+                - generic [ref=f8e260]: When talking is easier than typing…
+                - generic: …hop on a huddle, our built-in video tool. With AI in Slack, your meeting notes write themselves.
+              - generic [ref=f8e263] [cursor=pointer]:
+                - generic [ref=f8e264]: Bring conversations out of the inbox.
+                - generic: Slack Connect lets you chat with clients and vendors in real-time, right from Slack. Email could never.
+            - generic [ref=f8e266]:
+              - text: “Slack has been essential to our growth, our speed, and our ability to stay aligned as we scale”
+              - generic [ref=f8e267]:
+                - strong [ref=f8e268]: Kate Jenson,
+                - text: Head of Americas, Anthropic
+          - generic [ref=f8e269]:
+            - generic [ref=f8e270]:
+              - img "Slack UI shows the a conversation thread between a team and an Agentforce agent."
+            - generic:
+              - img "A huddle in Slack shows a presentation for product launch strategy."
+            - generic:
+              - img "A Slack Connect channel shows a conversation between an internal team and external clients."
+      - generic [ref=f8e272]:
+        - generic [ref=f8e273]: Manage all your work from one place
+        - generic [ref=f8e274]: Automate daily stand-ups, project updates, and approvals so your team can focus on growth instead of guesswork.
+        - generic [ref=f8e275]:
+          - generic [ref=f8e276]:
+            - generic [ref=f8e277]:
+              - generic [ref=f8e280] [cursor=pointer]:
+                - generic [ref=f8e281]: Anyone can automate in Slack.
+                - generic [ref=f8e282]: By click or by code, Slack makes it easy for anyone to build time-saving automations of their own.
+                - link "Learn about workflows" [ref=f8e283]:
+                  - /url: https://slack.com/features/workflow-automation
+              - generic [ref=f8e286] [cursor=pointer]:
+                - generic [ref=f8e287]: Manage projects and tasks.
+                - generic: Track. Approve. Mark as complete. All without leaving the conversation.
+              - generic [ref=f8e290] [cursor=pointer]:
+                - generic [ref=f8e291]: A simpler way to get started.
+                - generic: Project manager's block? Beginning a brief? There’s a template for that.
+            - generic [ref=f8e293]:
+              - generic [ref=f8e294]: 35%
+              - generic [ref=f8e295]:
+                - text: increase in time saved due to automations for Slack users
+                - superscript [ref=f8e296]: "2"
+          - generic [ref=f8e297]:
+            - generic [ref=f8e298]:
+              - img "A workflow builder outlines steps to send a message to a channel and add steps."
+            - generic:
+              - img "A project management board in Slack displays customer incidents."
+            - generic:
+              - img "Slack UI shows various workflow templates."
+      - generic [ref=f8e300]:
+        - generic [ref=f8e301]: Secure. Scaleable. Silo-free.
+        - generic [ref=f8e302]: Our flexible, open platform is purpose-built for bringing the best agents and AI to every business, and can be tailored to fit however your teams work best.
+        - generic [ref=f8e303]:
+          - generic [ref=f8e304]:
+            - generic [ref=f8e305]:
+              - generic [ref=f8e308] [cursor=pointer]:
+                - generic [ref=f8e309]: From Atlassian to Zoom.
+                - generic [ref=f8e310]: Google Drive. ChatGPT. Vercel. Box. Asana. Workday. You name it, it works in Slack.
+                - link "See all integrations" [ref=f8e311]:
+                  - /url: https://slack.com/marketplace
+              - generic [ref=f8e314] [cursor=pointer]:
+                - generic [ref=f8e315]: Customize Slack to fit your needs.
+                - generic: Slack is flexible so you can build solutions specific to your business.
+              - generic [ref=f8e318] [cursor=pointer]:
+                - generic [ref=f8e319]: Work without worry.
+                - generic: If it’s shared in Slack, it’s safe. Our security program protects your data at every layer.
+            - generic [ref=f8e321]:
+              - text: “Work starts in conversation. That’s why we see Slack as the natural place to build our agents.”
+              - generic [ref=f8e322]:
+                - strong [ref=f8e323]: Guillermo Rauch,
+                - text: CEO, Vercel
+          - generic [ref=f8e324]:
+            - generic [ref=f8e325]:
+              - img "The Apps section shows numerous third-party apps within the Slack UI"
+            - generic:
+              - img "Developer tools and SDKs are seen on the Slack Dev website"
+            - generic:
+              - img "An SSO sign-in screen sits above security certifications"
+    - generic [ref=f8e327]:
+      - heading "The most innovative companies run their business in Slack" [level=2] [ref=f8e328]
+      - link "See all customer stories" [ref=f8e330] [cursor=pointer]:
+        - /url: https://slack.com/customer-stories
+      - generic [ref=f8e335]:
+        - 'link "Watch video: Slack reimagines work for Anthropic at the speed of AI" [ref=f8e337] [cursor=pointer]':
+          - /url: https://www.youtube.com/embed/Ewosu5ec75Y
+          - generic [ref=f8e339]:
+            - generic [ref=f8e341]:
+              - generic:
+                - img "Company logo"
+              - heading "Slack reimagines work for Anthropic at the speed of AI" [level=3] [ref=f8e342]
+            - generic [ref=f8e343]:
+              - img "Play video"
+        - 'link "Watch video: Slack helps Box bring agents to every employee" [ref=f8e345] [cursor=pointer]':
+          - /url: https://www.youtube.com/embed/o2c2_EGP8w4
+          - generic [ref=f8e347]:
+            - generic:
+              - generic:
+                - img "Company logo"
+        - 'link "Watch video: Notion builds \"Smilers\" in Slack" [ref=f8e349] [cursor=pointer]':
+          - /url: https://www.youtube.com/embed/EijCmK9Bzg0
+          - generic [ref=f8e351]:
+            - generic:
+              - generic:
+                - img "Company logo"
+        - 'link "Watch video: Slack helps Rivian do business in the fast lane" [ref=f8e353] [cursor=pointer]':
+          - /url: https://www.youtube.com/embed/8NjVIWfje1o
+          - generic [ref=f8e355]:
+            - generic:
+              - generic:
+                - img "Company logo"
+    - generic [ref=f8e356]:
+      - link "Get Started" [ref=f8e357] [cursor=pointer]:
+        - /url: https://slack.com/get-started?entry_point=home_page
+      - link "Find Your Plan" [ref=f8e358] [cursor=pointer]:
+        - /url: https://slack.com/pricing
+    - generic [ref=f8e360]:
+      - heading "We’re in the business of growing businesses" [level=2] [ref=f8e361]
+      - generic [ref=f8e362]:
+        - generic [ref=f8e363]:
+          - generic [ref=f8e364]:
+            - generic [ref=f8e365]: "94"
+            - generic [ref=f8e366]: "%"
+          - generic [ref=f8e367]:
+            - text: of users seeing positive ROI
+            - superscript [ref=f8e368]: "1"
+        - generic [ref=f8e369]:
+          - generic [ref=f8e370]:
+            - generic [ref=f8e371]: "312"
+            - generic [ref=f8e372]: "%"
+          - generic [ref=f8e373]:
+            - text: ROI over three years
+            - superscript [ref=f8e374]: "3"
+        - generic [ref=f8e375]:
+          - generic [ref=f8e376]: $51M
+          - generic [ref=f8e378]:
+            - text: in collaboration gains
+            - superscript [ref=f8e379]: "3"
+    - generic [ref=f8e381]:
+      - heading "Millions of people love working in Slack" [level=2] [ref=f8e383]
+      - generic [ref=f8e384]:
+        - generic [ref=f8e385]:
+          - generic [ref=f8e386]:
+            - generic [ref=f8e387]: 1B+
+            - generic [ref=f8e388]:
+              - text: Messages sent daily
+              - superscript [ref=f8e389]: "4"
+          - generic [ref=f8e390]:
+            - generic [ref=f8e391]: 4M
+            - generic [ref=f8e392]:
+              - text: Slack Connect users working directly with external teams each week
+              - superscript [ref=f8e393]: "5"
+          - generic [ref=f8e394]:
+            - generic [ref=f8e395]: 3M
+            - generic [ref=f8e396]:
+              - text: Daily Workflows
+              - superscript [ref=f8e397]: "5"
+          - generic [ref=f8e398]:
+            - generic [ref=f8e399]: 1.7M
+            - generic [ref=f8e400]:
+              - text: Apps actively used each week
+              - superscript [ref=f8e401]: "5"
+        - generic [ref=f8e402]:
+          - generic [ref=f8e403]: Don’t just take our word for it.
+          - generic [ref=f8e404]:
+            - text: Slack is a leader in over 290 G2 market reports.
+            - superscript [ref=f8e405]: "6"
+          - generic [ref=f8e406]:
+            - img "Awarded Best Results - Fall 2026 by G2 market reports"
+            - img "Awarded Best Usability - Fall 2026 by G2 market reports"
+            - img "Awarded Highest User Adoption - Fall 2026 by G2 market reports"
+            - img "Awarded Grid Leader in Small Business - Fall 2026 by G2 market reports"
+            - img "Awarded Grid Leader in mid-market - Fall 2026 by G2 market reports"
+            - img "Awarded Grid Leader in Enterprise - Fall 2026 by G2 market reports"
+    - generic [ref=f8e407]:
+      - heading "Your Slack deep dive starts here" [level=2] [ref=f8e410]
+      - generic [ref=f8e412]:
+        - link [ref=f8e413] [cursor=pointer]:
+          - /url: https://slack.com/resources/why-use-slack/rethinking-email-ai-conversations-work
+          - figure:
+            - img "A picture of two women clapping at a conference next to a Dreamforce logo."
+          - region "Future of work, The Cost of Business as Usual in the AI Era. , Learn more" [ref=f8e414]:
+            - generic [aria-hidden] [ref=f8e415]: Link may open in new tab
+            - generic [ref=f8e416]: Future of work
+            - heading "The Cost of Business as Usual in the AI Era." [level=3] [ref=f8e417]
+            - generic [aria-hidden] [ref=f8e418]: Learn more
+        - link [ref=f8e419] [cursor=pointer]:
+          - /url: https://slack.com/events/introducing-agentforce-in-slack
+          - figure:
+            - img "Slack Agentforce mascot along with various others."
+          - region "Webinar, Unlock Agentic Productivity for Every Employee , Watch Now" [ref=f8e420]:
+            - generic [aria-hidden] [ref=f8e421]: Link may open in new tab
+            - generic [ref=f8e422]: Webinar
+            - heading "Unlock Agentic Productivity for Every Employee" [level=3] [ref=f8e423]
+            - generic [aria-hidden] [ref=f8e424]: Watch Now
+        - link [ref=f8e425] [cursor=pointer]:
+          - /url: https://slack.com/blog/news/limitless-workforce-with-agentforce-in-slack
+          - figure:
+            - img "Slack user interface with a floating agentforce mascot."
+          - 'region "Blog, Agentforce 2.0: Agentforce Arrives in Slack , Read Now" [ref=f8e426]':
+            - generic [aria-hidden] [ref=f8e427]: Link may open in new tab
+            - generic [ref=f8e428]: Blog
+            - 'heading "Agentforce 2.0: Agentforce Arrives in Slack" [level=3] [ref=f8e429]'
+            - generic [aria-hidden] [ref=f8e430]: Read Now
+        - link [ref=f8e431] [cursor=pointer]:
+          - /url: https://slack.com/resources/why-use-slack/10-ways-to-replace-ineffective-meetings-with-slack
+          - figure:
+            - img "An image of a Slack workspace with a number of users chatting."
+          - region "Guide, 10 Ways to Replace Ineffective Meetings with Slack , Read more" [ref=f8e432]:
+            - generic [aria-hidden] [ref=f8e433]: Link may open in new tab
+            - generic [ref=f8e434]: Guide
+            - heading "10 Ways to Replace Ineffective Meetings with Slack" [level=3] [ref=f8e435]
+            - generic [aria-hidden] [ref=f8e436]: Read more
+      - generic [ref=f8e437]:
+        - generic [ref=f8e438]:
+          - superscript [ref=f8e439]: "1"
+          - text: Salesforce Internal
+        - generic [ref=f8e440]:
+          - superscript [ref=f8e441]: "2"
+          - text: "FY24 Customer Success Metrics. Base: Total n = 247-1,696, Slack internal data."
+        - generic [ref=f8e442]:
+          - superscript [ref=f8e443]: "3"
+          - text: 2026 Forrester Total Economic Impact Study
+        - generic [ref=f8e444]:
+          - superscript [ref=f8e445]: "4"
+          - text: FY26 Earnings Remarks
+        - generic [ref=f8e446]:
+          - superscript [ref=f8e447]: "5"
+          - text: FY25 Slack internal data, product usage analysis.
+        - generic [ref=f8e448]:
+          - superscript [ref=f8e449]: "6"
+          - text: G2 Fall 2026 market reports for work management, workflow management, project collaboration software, enterprise search, knowledge base, employee Q&A, audio conferencing, business instant messaging, unified workspaces and more.
+    - generic [ref=f8e451]:
+      - heading "See all you can accomplish in Slack" [level=3] [ref=f8e452]
+      - link "Get started" [ref=f8e453] [cursor=pointer]:
+        - /url: https://slack.com/get-started?entry_point=footer
+      - link "Request a demo" [ref=f8e454] [cursor=pointer]:
+        - /url: https://slack.com/contact-sales
+  - contentinfo [ref=f8e455]:
+    - generic [ref=f8e456]:
+      - button "Change Region" [ref=f8e457] [cursor=pointer]
+      - list [ref=f8e460]:
+        - listitem [ref=f8e461]:
+          - link "LinkedIn" [ref=f8e462] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/tiny-spec-inc/
+        - listitem [ref=f8e464]:
+          - link "Instagram" [ref=f8e465] [cursor=pointer]:
+            - /url: https://www.instagram.com/slackhq/
+        - listitem [ref=f8e467]:
+          - link "Facebook" [ref=f8e468] [cursor=pointer]:
+            - /url: https://facebook.com/slackhq
+        - listitem [ref=f8e470]:
+          - link "X" [ref=f8e471] [cursor=pointer]:
+            - /url: https://twitter.com/slackhq
+        - listitem [ref=f8e473]:
+          - link "YouTube" [ref=f8e474] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCY3YECgeBcLCzIrFLP4gblw
+        - listitem [ref=f8e477]:
+          - link "TikTok" [ref=f8e478] [cursor=pointer]:
+            - /url: https://www.tiktok.com/@slackhq
+    - generic [ref=f8e480]:
+      - link "Slack" [ref=f8e481] [cursor=pointer]:
+        - /url: https://slack.com/
+        - img "Close Navigation" [ref=f8e482]
+      - navigation "Footer Navigation" [ref=f8e483]:
+        - list [ref=f8e484]:
+          - listitem [ref=f8e485]:
+            - generic [ref=f8e486]: Product
+            - list [ref=f8e487]:
+              - listitem [ref=f8e488]:
+                - link "Watch Demo" [ref=f8e489] [cursor=pointer]:
+                  - /url: https://slack.com/demo
+              - listitem [ref=f8e492]:
+                - link "Pricing" [ref=f8e493] [cursor=pointer]:
+                  - /url: https://slack.com/pricing
+              - listitem [ref=f8e496]:
+                - link "Paid vs. Free" [ref=f8e497] [cursor=pointer]:
+                  - /url: https://slack.com/pricing/paid-vs-free
+              - listitem [ref=f8e500]:
+                - link "Accessibility" [ref=f8e501] [cursor=pointer]:
+                  - /url: https://slack.com/accessibility
+              - listitem [ref=f8e504]:
+                - link "Featured Releases" [ref=f8e505] [cursor=pointer]:
+                  - /url: https://slack.com/innovations
+              - listitem [ref=f8e508]:
+                - link "Changelog" [ref=f8e509] [cursor=pointer]:
+                  - /url: https://slack.com/changelog
+              - listitem [ref=f8e512]:
+                - link "Status" [ref=f8e513] [cursor=pointer]:
+                  - /url: https://slack-status.com/?_gl=1*6cfpp0*_gcl_au*MTg5ODY1ODY3LjE3MDE3MTQ3MTc.
+          - listitem [ref=f8e516]:
+            - generic [ref=f8e517]: Why Slack?
+            - list [ref=f8e518]:
+              - listitem [ref=f8e519]:
+                - link "Slack vs. Email" [ref=f8e520] [cursor=pointer]:
+                  - /url: https://slack.com/compare/slack-vs-email
+              - listitem [ref=f8e523]:
+                - link "Slack vs. Teams" [ref=f8e524] [cursor=pointer]:
+                  - /url: https://slack.com/compare/slack-vs-teams
+              - listitem [ref=f8e527]:
+                - link "Enterprise" [ref=f8e528] [cursor=pointer]:
+                  - /url: https://slack.com/enterprise
+              - listitem [ref=f8e531]:
+                - link "Small Business" [ref=f8e532] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/small-business
+              - listitem [ref=f8e535]:
+                - link "Productivity" [ref=f8e536] [cursor=pointer]:
+                  - /url: https://slack.com/engage-users
+              - listitem [ref=f8e539]:
+                - link "Task Management" [ref=f8e540] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/task-management
+              - listitem [ref=f8e543]:
+                - link "Scale" [ref=f8e544] [cursor=pointer]:
+                  - /url: https://slack.com/scale
+              - listitem [ref=f8e547]:
+                - link "Trust" [ref=f8e548] [cursor=pointer]:
+                  - /url: https://slack.com/trust
+          - listitem [ref=f8e551]:
+            - generic [ref=f8e552]: Features
+            - list [ref=f8e553]:
+              - listitem [ref=f8e554]:
+                - link "Channels" [ref=f8e555] [cursor=pointer]:
+                  - /url: https://slack.com/features/channels
+              - listitem [ref=f8e558]:
+                - link "Slack Connect" [ref=f8e559] [cursor=pointer]:
+                  - /url: https://slack.com/connect
+              - listitem [ref=f8e562]:
+                - link "Workflow Builder" [ref=f8e563] [cursor=pointer]:
+                  - /url: https://slack.com/features/workflow-automation
+              - listitem [ref=f8e566]:
+                - link "Messaging" [ref=f8e567] [cursor=pointer]:
+                  - /url: https://slack.com/features/team-chat
+              - listitem [ref=f8e570]:
+                - link "Huddles" [ref=f8e571] [cursor=pointer]:
+                  - /url: https://slack.com/features/huddles
+              - listitem [ref=f8e574]:
+                - link "Canvas" [ref=f8e575] [cursor=pointer]:
+                  - /url: https://slack.com/features/canvas
+              - listitem [ref=f8e578]:
+                - link "Lists" [ref=f8e579] [cursor=pointer]:
+                  - /url: https://slack.com/features/task-list
+              - listitem [ref=f8e582]:
+                - link "Clips" [ref=f8e583] [cursor=pointer]:
+                  - /url: https://slack.com/features/clips
+              - listitem [ref=f8e586]:
+                - link "Apps & Integrations" [ref=f8e587] [cursor=pointer]:
+                  - /url: https://slack.com/integrations
+              - listitem [ref=f8e590]:
+                - link "File Sharing" [ref=f8e591] [cursor=pointer]:
+                  - /url: https://slack.com/features/document-sharing
+              - listitem [ref=f8e594]:
+                - link "Slack AI" [ref=f8e595] [cursor=pointer]:
+                  - /url: https://slack.com/features/ai
+              - listitem [ref=f8e598]:
+                - link "Agentforce" [ref=f8e599] [cursor=pointer]:
+                  - /url: https://slack.com/ai-agents
+              - listitem [ref=f8e602]:
+                - link "Enterprise Search" [ref=f8e603] [cursor=pointer]:
+                  - /url: https://slack.com/features/enterprise-search
+              - listitem [ref=f8e606]:
+                - link "Security" [ref=f8e607] [cursor=pointer]:
+                  - /url: https://slack.com/trust/security
+              - listitem [ref=f8e610]:
+                - link "Enterprise Key Management" [ref=f8e611] [cursor=pointer]:
+                  - /url: https://slack.com/enterprise-key-management
+              - listitem [ref=f8e614]:
+                - link "Slack Atlas" [ref=f8e615] [cursor=pointer]:
+                  - /url: https://slack.com/features/atlas
+              - listitem [ref=f8e618]:
+                - link "See all features" [ref=f8e619] [cursor=pointer]:
+                  - /url: https://slack.com/features
+          - listitem [ref=f8e622]:
+            - generic [ref=f8e623]: Solutions
+            - list [ref=f8e624]:
+              - listitem [ref=f8e625]:
+                - link "Frontline" [ref=f8e626] [cursor=pointer]:
+                  - /url: https://slack.com/enterprise/frontline
+              - listitem [ref=f8e629]:
+                - link "Engineering" [ref=f8e630] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/engineering
+              - listitem [ref=f8e633]:
+                - link "IT" [ref=f8e634] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/information-technology
+              - listitem [ref=f8e637]:
+                - link "Customer Service" [ref=f8e638] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/customer-service
+              - listitem [ref=f8e641]:
+                - link "Sales" [ref=f8e642] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/sales
+              - listitem [ref=f8e645]:
+                - link "Project Management" [ref=f8e646] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/project-management
+              - listitem [ref=f8e649]:
+                - link "Marketing" [ref=f8e650] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/marketing
+              - listitem [ref=f8e653]:
+                - link "Security" [ref=f8e654] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/security
+              - listitem [ref=f8e657]:
+                - link "Manufacturing, Auto & Energy" [ref=f8e658] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/manufacturing
+              - listitem [ref=f8e661]:
+                - link "Technology" [ref=f8e662] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/technology
+              - listitem [ref=f8e665]:
+                - link "Media" [ref=f8e666] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/media
+              - listitem [ref=f8e669]:
+                - link "Financial Services" [ref=f8e670] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/financial-services
+              - listitem [ref=f8e673]:
+                - link "Retail" [ref=f8e674] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/retail
+              - listitem [ref=f8e677]:
+                - link "Public Sector" [ref=f8e678] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/public-sector
+              - listitem [ref=f8e681]:
+                - link "Education" [ref=f8e682] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/distance-learning
+              - listitem [ref=f8e685]:
+                - link "Health & Life Sciences" [ref=f8e686] [cursor=pointer]:
+                  - /url: https://slack.com/solutions/healthcare
+              - listitem [ref=f8e689]:
+                - link "See all solutions" [ref=f8e690] [cursor=pointer]:
+                  - /url: https://slack.com/solutions
+          - listitem [ref=f8e693]:
+            - generic [ref=f8e694]: Resources
+            - list [ref=f8e695]:
+              - listitem [ref=f8e696]:
+                - link "Help Center" [ref=f8e697] [cursor=pointer]:
+                  - /url: https://slack.com/help
+              - listitem [ref=f8e700]:
+                - link "What’s New" [ref=f8e701] [cursor=pointer]:
+                  - /url: https://slack.com/innovations
+              - listitem [ref=f8e704]:
+                - link "Resources Library" [ref=f8e705] [cursor=pointer]:
+                  - /url: https://slack.com/resources
+              - listitem [ref=f8e708]:
+                - link "Slack Blog" [ref=f8e709] [cursor=pointer]:
+                  - /url: https://slack.com/blog
+              - listitem [ref=f8e712]:
+                - link "Community" [ref=f8e713] [cursor=pointer]:
+                  - /url: https://slack.com/community
+              - listitem [ref=f8e716]:
+                - link "Customer Stories" [ref=f8e717] [cursor=pointer]:
+                  - /url: https://slack.com/customer-stories
+              - listitem [ref=f8e720]:
+                - link "Events" [ref=f8e721] [cursor=pointer]:
+                  - /url: https://slack.com/events
+              - listitem [ref=f8e724]:
+                - link "Developers" [ref=f8e725] [cursor=pointer]:
+                  - /url: https://api.slack.com/?_gl=1*618lju*_gcl_au*MTg5ODY1ODY3LjE3MDE3MTQ3MTc.
+              - listitem [ref=f8e728]:
+                - link "Partner Program" [ref=f8e729] [cursor=pointer]:
+                  - /url: https://slack.com/partners
+              - listitem [ref=f8e732]:
+                - link "Partner Offers" [ref=f8e733] [cursor=pointer]:
+                  - /url: https://slack.com/partner-offers
+              - listitem [ref=f8e736]:
+                - link "Slack Marketplace" [ref=f8e737] [cursor=pointer]:
+                  - /url: https://slack.com/marketplace
+              - listitem [ref=f8e740]:
+                - link "Slack Certified" [ref=f8e741] [cursor=pointer]:
+                  - /url: https://slackcertified.com/
+          - listitem [ref=f8e744]:
+            - generic [ref=f8e745]: Company
+            - list [ref=f8e746]:
+              - listitem [ref=f8e747]:
+                - link "About Us" [ref=f8e748] [cursor=pointer]:
+                  - /url: https://slack.com/about
+              - listitem [ref=f8e751]:
+                - link "News" [ref=f8e752] [cursor=pointer]:
+                  - /url: https://slack.com/blog/news
+              - listitem [ref=f8e755]:
+                - link "Media Kit" [ref=f8e756] [cursor=pointer]:
+                  - /url: https://slack.com/media-kit
+              - listitem [ref=f8e759]:
+                - link "Brand Center" [ref=f8e760] [cursor=pointer]:
+                  - /url: https://slack.com/media-kit
+              - listitem [ref=f8e763]:
+                - link "Careers" [ref=f8e764] [cursor=pointer]:
+                  - /url: https://slack.com/careers
+              - listitem [ref=f8e767]:
+                - link "Swag Store" [ref=f8e768] [cursor=pointer]:
+                  - /url: https://www.salesforcestore.com/Slack-C124.aspx
+              - listitem [ref=f8e771]:
+                - link "Engineering Blog" [ref=f8e772] [cursor=pointer]:
+                  - /url: https://slack.engineering/
+              - listitem [ref=f8e775]:
+                - link "Design Blog" [ref=f8e776] [cursor=pointer]:
+                  - /url: https://slack.design/
+              - listitem [ref=f8e779]:
+                - link "Contact Us" [ref=f8e780] [cursor=pointer]:
+                  - /url: https://slack.com/help
+    - generic [ref=f8e783]:
+      - generic [ref=f8e784]:
+        - link "Download Slack" [ref=f8e785] [cursor=pointer]:
+          - /url: https://slack.com/get?utm_source=website&utm_medium=global&utm_term=download-slack&utm_content=footer
+        - list "Legal links" [ref=f8e786]:
+          - listitem [ref=f8e787]:
+            - link "Privacy" [ref=f8e788] [cursor=pointer]:
+              - /url: https://slack.com/trust/privacy/privacy-policy
+          - listitem [ref=f8e789]:
+            - link "Terms" [ref=f8e790] [cursor=pointer]:
+              - /url: https://slack.com/legal
+          - listitem [ref=f8e791]:
+            - link "Cookie Preferences" [ref=f8e792] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=f8e793]:
+            - link "Your Privacy Choices" [ref=f8e794] [cursor=pointer]:
+              - /url: https://www.salesforce.com/form/other/privacy-request/
+      - generic [ref=f8e795]: ©2026 Slack Technologies, LLC, a Salesforce company. All rights reserved. Various trademarks held by their respective owners.
+  - dialog "Privacy" [ref=f8e797]:
+    - generic [ref=f8e799]:
+      - generic [ref=f8e802]:
+        - text: This website uses cookies to enhance user experience and to analyze performance and traffic on our website. We also share information about your use of our site with our social media, advertising and analytics partners.
+        - link "More Info" [ref=f8e803] [cursor=pointer]:
+          - /url: https://slack.com/cookie-policy
+      - generic [ref=f8e805]:
+        - button "Cookies Settings, Opens the preference center dialog" [ref=f8e806] [cursor=pointer]: Cookies Settings
+        - button "Accept All Cookies" [ref=f8e807] [cursor=pointer]

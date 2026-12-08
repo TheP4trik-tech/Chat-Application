@@ -11,7 +11,7 @@ RSpec.describe Message, type: :model do
   end
 
   describe 'length validations' do
-    it { should validate_length_of(:content).is_at_least(1).is_at_most(255) }
+    it { should validate_length_of(:content).is_at_least(1).is_at_most(1000) }
   end
 
 

@@ -1,0 +1,232 @@
+- generic [active] [ref=e1]:
+  - button "Toggle light/dark theme" [ref=e2] [cursor=pointer]
+  - generic [ref=e3]:
+    - generic [ref=e6]:
+      - list [ref=e7]:
+        - listitem [ref=e8]:
+          - link "EN" [ref=e9] [cursor=pointer]:
+            - /url: "#"
+          - list:
+            - listitem:
+              - link "English":
+                - /url: "?setln=en"
+            - listitem:
+              - link "Bahasa Indonesia":
+                - /url: "?setln=id"
+            - listitem:
+              - link "Bahasa Melayu":
+                - /url: "?setln=ms"
+            - listitem:
+              - link "Deutsch":
+                - /url: "?setln=de"
+            - listitem:
+              - link "Español":
+                - /url: "?setln=es"
+            - listitem:
+              - link "Français":
+                - /url: "?setln=fr"
+            - listitem:
+              - link "Italiano":
+                - /url: "?setln=it"
+            - listitem:
+              - link "Nederlands":
+                - /url: "?setln=nl"
+            - listitem:
+              - link "O‘zbek":
+                - /url: "?setln=uz"
+            - listitem:
+              - link "Polski":
+                - /url: "?setln=pl"
+            - listitem:
+              - link "Português (Brasil)":
+                - /url: "?setln=pt-br"
+            - listitem:
+              - link "Türkçe":
+                - /url: "?setln=tr"
+            - listitem:
+              - link "Беларуская":
+                - /url: "?setln=be"
+            - listitem:
+              - link "Русский":
+                - /url: "?setln=ru"
+            - listitem:
+              - link "Українська":
+                - /url: "?setln=uk"
+            - listitem:
+              - link "Қазақша":
+                - /url: "?setln=kk"
+            - listitem:
+              - link "العربية":
+                - /url: "?setln=ar"
+            - listitem:
+              - link "فارسی":
+                - /url: "?setln=fa"
+            - listitem:
+              - link "한국어":
+                - /url: "?setln=ko"
+        - listitem [ref=e12]:
+          - link "Follow on X" [ref=e13] [cursor=pointer]:
+            - /url: https://x.com/telegram
+      - list [ref=e15]:
+        - listitem [ref=e16]:
+          - link "Home" [ref=e17] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=e18]:
+          - link "FAQ" [ref=e19] [cursor=pointer]:
+            - /url: /faq
+        - listitem [ref=e20]:
+          - link "Apps" [ref=e21] [cursor=pointer]:
+            - /url: /apps
+        - listitem [ref=e22]:
+          - link "API" [ref=e23] [cursor=pointer]:
+            - /url: //core.telegram.org/api
+        - listitem [ref=e24]:
+          - link "Safety" [ref=e25] [cursor=pointer]:
+            - /url: /safety
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - generic [ref=e31]:
+          - link "Recent News" [ref=e32] [cursor=pointer]:
+            - /url: /blog
+          - generic [ref=e33]:
+            - link "Aug 25 Welcome Messages, Buttons in Messages and Signed Gifts" [ref=e34] [cursor=pointer]:
+              - /url: /blog/welcome-messages-buttons-TG-13
+              - generic [ref=e35]: Aug 25
+              - generic [ref=e36]: Welcome Messages, Buttons in Messages and Signed Gifts
+            - link "Jul 14 Rich Text Editor, Communities, Ephemeral Messages in Groups, 350 Million GIFs" [ref=e37] [cursor=pointer]:
+              - /url: /blog/communities-editor-invisible-messages
+              - generic [ref=e38]: Jul 14
+              - generic [ref=e39]: Rich Text Editor, Communities, Ephemeral Messages in Groups, 350 Million GIFs
+            - link "Jun 11 Smartwatch Apps, Rich Text for Bots, AI Guardians for Groups, and Much More" [ref=e40] [cursor=pointer]:
+              - /url: /blog/watch-apps-and-more
+              - generic [ref=e41]: Jun 11
+              - generic [ref=e42]: Smartwatch Apps, Rich Text for Bots, AI Guardians for Groups, and Much More
+        - generic [ref=e43]:
+          - link [ref=e44] [cursor=pointer]:
+            - /url: /
+          - paragraph [ref=e48]: a new era of messaging
+      - generic [ref=e49]:
+        - link "Telegram for Android" [ref=e50] [cursor=pointer]:
+          - /url: /android
+        - link "Telegram for iPhone / iPad" [ref=e52] [cursor=pointer]:
+          - /url: /dl/ios
+      - generic [ref=e54]:
+        - heading [level=3]
+        - generic [ref=e57]:
+          - link "Telegram for PC / Linux" [ref=e58] [cursor=pointer]:
+            - /url: //desktop.telegram.org/
+          - link "Telegram for macOS" [ref=e59] [cursor=pointer]:
+            - /url: //macos.telegram.org/
+      - generic [ref=e60]:
+        - heading [level=3] [ref=e61]:
+          - link "Recent News" [ref=e62] [cursor=pointer]:
+            - /url: /blog
+        - generic [ref=e63]:
+          - link "Welcome Messages, Buttons in Messages and Signed Gifts Introducing Welcome Messages to greet new members of groups or channels, Buttons in Messages to make any text interactive, Inline Documents… Aug 25, 2026" [ref=e64] [cursor=pointer]:
+            - /url: /blog/welcome-messages-buttons-TG-13
+            - generic [ref=e65]:
+              - generic [ref=e67]:
+                - heading "Welcome Messages, Buttons in Messages and Signed Gifts" [level=4] [ref=e68]
+                - generic [ref=e69]: Introducing Welcome Messages to greet new members of groups or channels, Buttons in Messages to make any text interactive, Inline Documents…
+              - generic [ref=e70]: Aug 25, 2026
+          - link "Rich Text Editor, Communities, Ephemeral Messages in Groups, 350 Million GIFs Introducing a rich text editor to format and generate text, Telegram Communities linking together several groups, channels and bots, ephemeral… Jul 14, 2026" [ref=e71] [cursor=pointer]:
+            - /url: /blog/communities-editor-invisible-messages
+            - generic [ref=e72]:
+              - generic [ref=e74]:
+                - heading "Rich Text Editor, Communities, Ephemeral Messages in Groups, 350 Million GIFs" [level=4] [ref=e75]
+                - generic [ref=e76]: Introducing a rich text editor to format and generate text, Telegram Communities linking together several groups, channels and bots, ephemeral…
+              - generic [ref=e77]: Jul 14, 2026
+      - generic [ref=e78]:
+        - heading "Why Telegram?" [level=3] [ref=e79]
+        - generic [ref=e80]:
+          - generic [ref=e82]:
+            - heading "Simple" [level=3] [ref=e86]
+            - generic [ref=e87]: Telegram is so simple you already know how to use it.
+          - generic [ref=e89]:
+            - heading "Private" [level=3] [ref=e93]
+            - generic [ref=e94]: Telegram messages are heavily encrypted and can self-destruct.
+          - generic [ref=e96]:
+            - heading "Synced" [level=3] [ref=e100]
+            - generic [ref=e101]: Telegram lets you access your chats from multiple devices.
+          - generic [ref=e103]:
+            - heading "Fast" [level=3] [ref=e107]
+            - generic [ref=e108]: Telegram delivers messages faster than any other application.
+          - generic [ref=e110]:
+            - heading "Powerful" [level=3] [ref=e114]
+            - generic [ref=e115]: Telegram has no limits on the size of your media and chats.
+          - generic [ref=e117]:
+            - heading "Open" [level=3] [ref=e121]
+            - generic [ref=e122]:
+              - text: Telegram has an open
+              - link "API" [ref=e123] [cursor=pointer]:
+                - /url: https://core.telegram.org/api
+              - text: and source code free for everyone.
+          - generic [ref=e125]:
+            - heading "Secure" [level=3] [ref=e129]
+            - generic [ref=e130]: Telegram keeps your messages safe from hacker attacks.
+          - generic [ref=e132]:
+            - heading "Social" [level=3] [ref=e136]
+            - generic [ref=e137]: Telegram groups can hold up to 200,000 members.
+          - generic [ref=e139]:
+            - heading "Expressive" [level=3] [ref=e143]
+            - generic [ref=e144]: Telegram lets you completely customize your messenger.
+    - generic [ref=e147]:
+      - generic [ref=e148]:
+        - heading "Telegram" [level=5] [ref=e149]
+        - text: Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+      - generic [ref=e150]:
+        - heading [level=5] [ref=e151]:
+          - link "About" [ref=e152] [cursor=pointer]:
+            - /url: /faq
+        - list [ref=e153]:
+          - listitem [ref=e154]:
+            - link "FAQ" [ref=e155] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=e156]:
+            - link "Privacy" [ref=e157] [cursor=pointer]:
+              - /url: /privacy
+          - listitem [ref=e158]:
+            - link "Press" [ref=e159] [cursor=pointer]:
+              - /url: /press
+      - generic [ref=e160]:
+        - heading [level=5] [ref=e161]:
+          - link "Mobile Apps" [ref=e162] [cursor=pointer]:
+            - /url: /apps#mobile-apps
+        - list [ref=e163]:
+          - listitem [ref=e164]:
+            - link "iPhone/iPad" [ref=e165] [cursor=pointer]:
+              - /url: /dl/ios
+          - listitem [ref=e166]:
+            - link "Android" [ref=e167] [cursor=pointer]:
+              - /url: /android
+          - listitem [ref=e168]:
+            - link "Mobile Web" [ref=e169] [cursor=pointer]:
+              - /url: /dl/web
+      - generic [ref=e170]:
+        - heading [level=5] [ref=e171]:
+          - link "Desktop Apps" [ref=e172] [cursor=pointer]:
+            - /url: /apps#desktop-apps
+        - list [ref=e173]:
+          - listitem [ref=e174]:
+            - link "PC/Mac/Linux" [ref=e175] [cursor=pointer]:
+              - /url: //desktop.telegram.org/
+          - listitem [ref=e176]:
+            - link "macOS" [ref=e177] [cursor=pointer]:
+              - /url: //macos.telegram.org/
+          - listitem [ref=e178]:
+            - link "Web-browser" [ref=e179] [cursor=pointer]:
+              - /url: /dl/web
+      - generic [ref=e180]:
+        - heading [level=5] [ref=e181]:
+          - link "Platform" [ref=e182] [cursor=pointer]:
+            - /url: //core.telegram.org/
+        - list [ref=e183]:
+          - listitem [ref=e184]:
+            - link "API" [ref=e185] [cursor=pointer]:
+              - /url: //core.telegram.org/api
+          - listitem [ref=e186]:
+            - link "Translations" [ref=e187] [cursor=pointer]:
+              - /url: //translations.telegram.org/
+          - listitem [ref=e188]:
+            - link "Instant View" [ref=e189] [cursor=pointer]:
+              - /url: //instantview.telegram.org/

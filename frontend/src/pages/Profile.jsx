@@ -1,19 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Alert, Avatar, Box, Button, Container, Paper, PasswordInput, SimpleGrid, Stack, Skeleton, Text, TextInput, Title } from '@mantine/core'
-import { IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
+import { Alert, Badge, Box, Button, Group, Paper, PasswordInput, SimpleGrid, Stack, Skeleton, TextInput, Title } from '@mantine/core'
+import { IconAlertCircleFilled, IconCalendar, IconCircleCheckFilled, IconKey, IconMail, IconUserEdit } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-
-function gradientBar() {
-    return (
-        <Box
-            style={{
-                height: 4,
-                margin: '-1.5rem -1.5rem 1.5rem',
-                background: 'linear-gradient(90deg, var(--mantine-color-teal-6), var(--mantine-color-blue-6))',
-            }}
-        />
-    )
-}
+import { getCurrentUser } from '../utils/currentUser.js'
+import { formatDate } from '../utils/time.js'
+import { PageHeader, PageShell, SectionCard } from '../components/AppPage.jsx'
+import { glassSurface } from '../theme.js'
+import UserAvatar from '../components/UserAvatar.jsx'
+import { gradientBackground, userGradient } from '../utils/avatar.js'
 
 function Profile() {
     const [user, setUser] = useState(null)
@@ -32,7 +26,7 @@ function Profile() {
     const [isSavingPassword, setIsSavingPassword] = useState(false)
 
     useEffect(() => {
-        const { id } = JSON.parse(localStorage.getItem('user'))
+        const { id } = getCurrentUser()
         apiFetch(`/api/v1/users/${id}`)
             .then(response => response.json())
             .then(data => setUser(data.user))
@@ -61,6 +55,8 @@ function Profile() {
 
             if (response.ok) {
                 setUser(data.user)
+                // keep the saved copy (used by the navbar avatar) in sync with the new name
+                localStorage.setItem('user', JSON.stringify({ id: data.user.id, first_name: data.user.first_name, last_name: data.user.last_name }))
                 setNameSuccess(true)
             } else {
                 setNameError(data.errors?.join(', ') || 'Could not update your name.')
@@ -107,41 +103,55 @@ function Profile() {
         }
     }
 
-    return (
-        <Container size="md" py={60}>
-            <Stack align="center" gap="xl">
-                <Title order={2}>Profile</Title>
+    const gradient = userGradient(user?.id ?? getCurrentUser()?.id, 120)
 
-                <Paper withBorder radius="lg" p="xl" w={420} style={{ overflow: 'hidden' }}>
-                    {gradientBar()}
-                    <Stack align="center" gap="xs">
-                        <Avatar size={72} radius="xl" variant="gradient" gradient={{ from: 'teal', to: 'blue', deg: 45 }}>
-                            {user ? `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}` : ''}
-                        </Avatar>
+    return (
+        <PageShell size="md">
+            <PageHeader eyebrow="Account" title="Your" highlight="profile" description="How other people see you on Chattero." />
+
+            <Stack gap="lg">
+                {/* Identity card: same banner + avatar look as the cards on the People page */}
+                <Paper withBorder radius="lg" style={{ ...glassSurface, overflow: 'hidden' }}>
+                    <Box
+                        h={110}
+                        style={{
+                            position: 'relative',
+                            overflow: 'hidden',
+                            background: gradientBackground(gradient),
+                        }}
+                    >
+                        <Box style={{ position: 'absolute', top: -30, right: 60, width: 110, height: 110, borderRadius: '50%', background: 'rgba(255,255,255,0.14)' }} />
+                        <Box style={{ position: 'absolute', bottom: -40, right: -20, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
+                    </Box>
+                    <Group px={{ base: 'lg', sm: 'xl' }} pb="lg" align="flex-start" gap="lg">
+                        {/* only the avatar overlaps the banner, the name sits below it */}
+                        <UserAvatar user={user ?? getCurrentUser()} size={96} ring style={{ marginTop: -44 }} />
                         {user ? (
-                            <>
-                                <Title order={3} fw={600}>
+                            <Stack gap={6} pt="md" style={{ minWidth: 0 }}>
+                                <Title order={2} fw={700} fz={{ base: 22, sm: 26 }}>
                                     {user.first_name} {user.last_name}
                                 </Title>
-                                <Text c="dimmed" size="sm">
-                                    {user.email}
-                                </Text>
-                            </>
+                                <Group gap="xs">
+                                    <Badge variant="light" color="teal" radius="xl" leftSection={<IconMail size={12} />} tt="none">
+                                        {user.email}
+                                    </Badge>
+                                    <Badge variant="light" color="blue" radius="xl" leftSection={<IconCalendar size={12} />} tt="none">
+                                        Member since {formatDate(user.created_at)}
+                                    </Badge>
+                                </Group>
+                            </Stack>
                         ) : (
-                            <Stack align="center" gap={6} w="100%" mt="xs">
-                                <Skeleton height={20} width="60%" />
-                                <Skeleton height={14} width="40%" />
+                            <Stack gap={8} pt="md">
+                                <Skeleton height={22} width={200} />
+                                <Skeleton height={16} width={260} />
                             </Stack>
                         )}
-                    </Stack>
+                    </Group>
                 </Paper>
 
-                <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg" w="100%">
-                    <Paper withBorder radius="lg" p="xl" style={{ overflow: 'hidden' }}>
-                        {gradientBar()}
+                <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+                    <SectionCard icon={IconUserEdit} title="Edit name" description="Shown in chats and on the People page.">
                         <Stack gap="md">
-                            <Text fw={600}>Edit name</Text>
-
                             {nameError && (
                                 <Alert variant="light" color="red" icon={<IconAlertCircleFilled size={18} />} withCloseButton onClose={() => setNameError(null)}>
                                     {nameError}
@@ -155,12 +165,12 @@ function Profile() {
 
                             <form onSubmit={handleNameSubmit}>
                                 <Stack gap="md">
-                                    <TextInput label="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={!user} />
-                                    <TextInput label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={!user} />
+                                    <TextInput label="First name" radius="md" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={!user} />
+                                    <TextInput label="Last name" radius="md" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={!user} />
                                     <Button
                                         type="submit"
                                         fullWidth
-                                        radius="md"
+                                        radius="xl"
                                         variant="gradient"
                                         gradient={{ from: 'teal', to: 'blue', deg: 60 }}
                                         disabled={!user || isSavingName}
@@ -171,13 +181,10 @@ function Profile() {
                                 </Stack>
                             </form>
                         </Stack>
-                    </Paper>
+                    </SectionCard>
 
-                    <Paper withBorder radius="lg" p="xl" style={{ overflow: 'hidden' }}>
-                        {gradientBar()}
+                    <SectionCard icon={IconKey} title="Change password" description="You'll need your current password.">
                         <Stack gap="md">
-                            <Text fw={600}>Change password</Text>
-
                             {passwordError && (
                                 <Alert variant="light" color="red" icon={<IconAlertCircleFilled size={18} />} withCloseButton onClose={() => setPasswordError(null)}>
                                     {passwordError}
@@ -193,18 +200,21 @@ function Profile() {
                                 <Stack gap="md">
                                     <PasswordInput
                                         label="Current password"
+                                        radius="md"
                                         value={currentPassword}
                                         onChange={(e) => setCurrentPassword(e.target.value)}
                                         disabled={!user}
                                     />
                                     <PasswordInput
                                         label="New password"
+                                        radius="md"
                                         value={newPassword}
                                         onChange={(e) => setNewPassword(e.target.value)}
                                         disabled={!user}
                                     />
                                     <PasswordInput
                                         label="Confirm new password"
+                                        radius="md"
                                         value={newPasswordConfirmation}
                                         onChange={(e) => setNewPasswordConfirmation(e.target.value)}
                                         disabled={!user}
@@ -212,7 +222,7 @@ function Profile() {
                                     <Button
                                         type="submit"
                                         fullWidth
-                                        radius="md"
+                                        radius="xl"
                                         variant="gradient"
                                         gradient={{ from: 'teal', to: 'blue', deg: 60 }}
                                         disabled={!user || isSavingPassword}
@@ -223,10 +233,10 @@ function Profile() {
                                 </Stack>
                             </form>
                         </Stack>
-                    </Paper>
+                    </SectionCard>
                 </SimpleGrid>
             </Stack>
-        </Container>
+        </PageShell>
     )
 }
 

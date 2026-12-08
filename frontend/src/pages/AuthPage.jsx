@@ -41,24 +41,29 @@ function AuthPage() {
               method: method,
               headers: {
                   'Content-Type': 'application/json',
+                  // Without this, Devise answers a failed login with plain text instead of JSON
+                  'Accept': 'application/json',
               },
               body: JSON.stringify({
                   user: userInput,
               })
           })
           const token = response.headers.get('Authorization')
-          const data = await response.json()
+          // Never crash on a body that isn't JSON: fall back to an empty object
+          const data = await response.json().catch(() => ({}))
           if (response.ok) {
               localStorage.setItem('token', token)
               const user = data.user
               localStorage.setItem('user', JSON.stringify({id: user.id, first_name: user.first_name, last_name: user.last_name}))
               window.location.href = '/users'
           } else {
-              setError(data.errors?.join(', ') || 'Login failed.')
+              // Signup errors come as `errors: [...]`, a failed login as `error: "..."`
+              setError(data.errors?.join(', ') || data.error || 'Something went wrong. Please try again.')
           }
       }
-      catch (error){
-          setError('Could not reach the server with error:' + error)
+      catch {
+          // fetch itself only fails when the server can't be reached at all
+          setError('Could not reach the server. Is the backend running?')
       }
       finally {
           setIsSubmitting(false)
