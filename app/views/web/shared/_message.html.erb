@@ -1,0 +1,10 @@
+<%# Keep in sync with buildMessage() in app/javascript/inbox.js (live messages) %>
+<% mine = message.sender_id == current_user.id %>
+<div class="message <%= mine ? "mine" : "theirs" %>" data-message-id="<%= message.id %>">
+  <% if show_sender && !mine %><%= user_avatar(message.sender, size: 30) %><% end %>
+  <div class="bubble">
+    <% if show_sender && !mine %><div class="sender"><%= user_name(message.sender) %></div><% end %>
+    <div class="text"><%= message.content %></div>
+    <div class="meta"><%= local_time(message.created_at) %></div>
+  </div>
+</div>

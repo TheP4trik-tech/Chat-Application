@@ -1,0 +1,27 @@
+<% content_for :title, "Sign up" %>
+<div class="auth-card glass">
+  <div class="brand big"><span class="brand-mark">C</span> Chattero</div>
+  <h1>Create an account</h1>
+
+  <% if @user.errors.any? %>
+    <div class="notice notice-alert">
+      <% @user.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, url: signup_path, scope: :user, class: "stack" do |f| %>
+    <div class="row">
+      <div class="stack grow"><%= f.label :first_name %><%= f.text_field :first_name, required: true %></div>
+      <div class="stack grow"><%= f.label :last_name %><%= f.text_field :last_name, required: true %></div>
+    </div>
+    <%= f.label :email %>
+    <%= f.email_field :email, required: true, autocomplete: "email" %>
+    <%= f.label :password %>
+    <%= f.password_field :password, required: true, autocomplete: "new-password" %>
+    <%= f.label :password_confirmation %>
+    <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    <%= f.submit "Sign up", class: "btn btn-primary" %>
+  <% end %>
+
+  <p class="muted">Already have an account? <%= link_to "Log in", login_path %></p>
+</div>

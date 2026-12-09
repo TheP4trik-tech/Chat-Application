@@ -1,0 +1,15 @@
+<% content_for :title, user_name(@other_user) %>
+<section class="conversation glass">
+  <header class="conversation-header">
+    <div class="row">
+      <%= link_to "←", chats_path, class: "btn btn-ghost", title: "All chats" %>
+      <%= user_avatar(@other_user, size: 40) %>
+      <div>
+        <span class="eyebrow">Private chat</span>
+        <h1><%= user_name(@other_user) %></h1>
+      </div>
+    </div>
+  </header>
+  <%= render "web/shared/conversation", messages: @messages, show_sender: false, chat_id: @chat.id,
+             form_url: chat_messages_path(@chat) %>
+</section>

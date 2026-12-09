@@ -111,7 +111,10 @@ Devise.setup do |config|
   # Notice that if you are skipping storage for all authentication paths, you
   # may want to disable generating routes to Devise's sessions controller by
   # passing skip: :sessions to `devise_for` in your config/routes.rb
-  config.skip_session_storage = [ :http_auth ]
+  # :params_auth = the API login (POST /api/v1/login). It must not put the user in the session
+  # cookie, or the API would accept that cookie without a JWT (and it has no CSRF protection).
+  # The ERB frontend keeps its own session[:user_id] (Web::BaseController), not Warden's.
+  config.skip_session_storage = [ :http_auth, :params_auth ]
 
   # By default, Devise cleans up the CSRF token on authentication to
   # avoid CSRF token fixation attacks. This means that, when using AJAX

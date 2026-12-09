@@ -1,29 +1,48 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Chat App Via Rabbit Mq" %></title>
+    <title><%= [ content_for(:title), "Chattero" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Chat App Via Rabbit Mq">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Chattero">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%# inbox.js starts the live InboxChannel subscription only when this is present %>
+    <% if current_user %>
+      <meta name="current-user-id" content="<%= current_user.id %>">
+    <% end %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="<%= current_user ? "app" : "public" %>">
+    <% if current_user %>
+      <aside class="sidebar glass">
+        <div class="brand"><span class="brand-mark">C</span> Chattero</div>
+        <nav>
+          <%= nav_link "Main room", main_room_path, controller_name == "rooms" %>
+          <%= nav_link "Chats", chats_path, controller_name == "chats" %>
+          <%= nav_link "People", people_path, controller_name == "people" %>
+        </nav>
+        <div class="sidebar-user">
+          <%= user_avatar(current_user, size: 36) %>
+          <span class="sidebar-name"><%= user_name(current_user) %></span>
+          <%# data-turbo=false: full page load, so the live WebSocket closes with the session %>
+          <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-ghost", form: { data: { turbo: false } } %>
+        </div>
+      </aside>
+    <% end %>
+
+    <main class="<%= current_user ? "content" : "public-content" %>">
+      <div id="notices">
+        <% flash.each do |type, message| %>
+          <div class="notice notice-<%= type == "alert" ? "alert" : "info" %>"><%= message %></div>
+        <% end %>
+      </div>
+      <%= yield %>
+    </main>
   </body>
 </html>

@@ -97,4 +97,46 @@ RSpec.describe Chat, type: :model do
       expect { duplicate.save(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
+
+  describe '.open_between' do
+    let(:user) { create(:user) }
+    let(:other) { create(:user) }
+
+    it "creates a chat with the user as sender when there is none" do
+      chat = described_class.open_between(user, other.id)
+
+      expect(chat).to be_persisted
+      expect(chat).to be_previously_new_record
+      expect(chat).to have_attributes(sender_id: user.id, recipient_id: other.id)
+    end
+
+    it "returns the existing chat, whichever user started it" do
+      existing = create(:chat, sender: other, recipient: user)
+
+      chat = described_class.open_between(user, other.id)
+
+      expect(chat).to eq(existing)
+      expect(chat).not_to be_previously_new_record
+    end
+
+    it "returns an unsaved chat with errors for a self-chat" do
+      chat = described_class.open_between(user, user.id)
+
+      expect(chat).not_to be_persisted
+      expect(chat.errors[:recipient_id]).to be_present
+    end
+
+    # Both people click "open chat" at the same moment. Replayed step by step: our lookup
+    # and validation run before the other request's insert, so both see no chat; our insert
+    # then hits the unique index, and we must return the other request's chat, not raise.
+    it "returns the chat the other request created when both open it at once" do
+      winner = create(:chat, sender: other, recipient: user)
+      allow(described_class).to receive(:between).and_return(described_class.none, described_class.where(id: winner.id))
+      allow_any_instance_of(described_class).to receive(:unique_user_pair)
+
+      chat = nil
+      expect { chat = described_class.open_between(user, other.id) }.not_to change(described_class, :count)
+      expect(chat).to eq(winner)
+    end
+  end
 end

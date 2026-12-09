@@ -24,8 +24,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-- **Two independent processes.** Rails runs `config.api_only = true` and serves JSON only; the React app in `frontend/` is a fully separate Vite dev server. They only communicate over HTTP (`fetch`/`axios` from the browser to `http://localhost:3000/api/v1/...`). There is no asset pipeline integration between them.
-- **Devise + devise-jwt gotcha in API-only mode.** `config.api_only = true` strips session middleware, but Devise/Warden still writes to the session internally on every `sign_in`/`sign_up` call (used internally for `JTIMatcher` bookkeeping), even though actual authentication is JWT-based. Without a session store this raises `ActionDispatch::Request::Session::DisabledSessionError`. Fix is in `config/application.rb`: manually re-adding `ActionDispatch::Cookies` + `ActionDispatch::Session::CacheStore` to the middleware stack. Don't remove this.
+- **Two frontends, one backend.** Rails runs `config.api_only = true` and serves JSON under `/api/v1`, plus the **ERB desktop frontend** (`app/controllers/web`, see its section below). The React app in `frontend/` is a fully separate Vite dev server. They only communicate over HTTP (`fetch`/`axios` from the browser to `http://localhost:3000/api/v1/...`). There is no asset pipeline integration between them.
+- **Devise + devise-jwt gotcha in API-only mode.** `config.api_only = true` strips session middleware, but Devise/Warden still writes to the session internally on every `sign_in`/`sign_up` call (used internally for `JTIMatcher` bookkeeping), even though actual authentication is JWT-based. Without a session store this raises `ActionDispatch::Request::Session::DisabledSessionError`. Fix is in `config/application.rb`: manually re-adding `ActionDispatch::Cookies` + `ActionDispatch::Session::CookieStore` (key `_chattero_session`; was `CacheStore` before the ERB frontend) to the middleware stack, plus `Flash` and `Rack::MethodOverride` for the ERB pages. Don't remove these.
+- **The API must never accept a session cookie** (it has no CSRF protection). Devise would put the user in the session on API login/signup, so `skip_session_storage` includes `:params_auth` (`devise.rb`) and `Users::RegistrationsController#sign_up` passes `store: false`. The ERB login uses its own `session[:user_id]`, never Warden's key. `spec/requests/api/v1/session_cookie_spec.rb` (API login, API signup, ERB login → cookie-only API request = 401) must stay green.
 - **Auth flow.** `User` includes `Devise::JWT::RevocationStrategies::JTIMatcher` (revocation via the `jti` column) and a custom `jwt_payload` that merges `first_name` into the token claims. The JWT itself comes back in the **`Authorization` response header**, not the JSON body, on the signup/login routes (custom path names in `config/routes.rb`: `/api/v1/signup`, `/api/v1/login`, `/api/v1/logout`). Devise's default parameter sanitizer only whitelists `email`/`password`, so `first_name`/`last_name` are explicitly permitted in `app/controllers/users/registrations_controller.rb` — any new required sign-up field needs the same treatment.
 - **Only `POST /api/v1/signup` exists for registrations.** `devise_for` uses `skip: [:registrations]` and signup is re-added in a `devise_scope` block, because Devise's default `DELETE /api/v1/signup` deleted the account with just a token (bypassing the password check in `UsersController#destroy`), and `PATCH /signup` answered 201 without changing anything. Account changes go through `/api/v1/users/:id`. `registrations_spec.rb` asserts those routes 404 — don't re-enable them.
 - **Revocation = rotating `jti`.** The server never stores tokens; it can only make them useless by writing a new `jti` to the user row (`User.revoke_jwt(nil, user)`, from `JTIMatcher`). One `jti` per user, so revoking kills that user's tokens on *every* device. It happens on `DELETE /api/v1/logout` (devise-jwt middleware, via `jwt.revocation_requests` in `config/initializers/devise.rb`) and after a successful password change in `UsersController#update`. Frontend `clearSession()` only deletes the token from the browser; it revokes nothing.
@@ -52,7 +53,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Consumer = `InboxChannel`** (`{ channel: 'InboxChannel' }`, no params): `subscribed` streams `inbox_<id>` and starts `UserInbox#start` (own Bunny channel, `prefetch(50)`, `manual_ack: true`); `unsubscribed` calls `stop` (cancel + close), so unacked messages return to the queue. One consumer per open tab; several consumers share the queue round-robin but all broadcast to the same stream, so every tab sees everything. If starting fails (broker down) it logs and still confirms.
 - **Backlog:** the consumer sets `backlog: true` on messages whose `queued_at` is before it started (they waited while the user was offline). Ack happens only after the broadcast ("picked up"). A message that can't be delivered (bad JSON, broadcast error) is logged and `reject`ed **without requeue** (it would loop forever; it's still in Postgres).
 - **Bunny consumer thread:** `deliver` runs on Bunny's thread, not a request thread, so the broadcast is wrapped in `Rails.application.executor.wrap` (DB connection for solid_cable).
-- **No separate worker process anymore.** The old `chat_queue` + `RabbitmqSubscriber` + `ChatChannel`/`RoomChannel` were removed. The empty `chat_queue` may still exist in CloudAMQP (nothing publishes to `chat_message` now). `AppearenceChannel` is an unused empty leftover.
+- **No separate worker process anymore.** The old `chat_queue` + `RabbitmqSubscriber` + `ChatChannel`/`RoomChannel` were removed. The empty `chat_queue` may still exist in CloudAMQP (nothing publishes to `chat_message` now).
 - **Connection:** `config/initializers/rabbitmq.rb` creates one shared `RABBITMQ_CONNECTION` (`Bunny.new(ENV["BROKER_URL"])`, full `amqps://` CloudAMQP URI) per process and starts it everywhere **except the test env** (CI has no broker). The TLS "no client certificate" warning is expected.
 - **Publish failures never fail the request.** `forward_message_to_rabbitmq` rescues `StandardError` and logs it, so `POST` still returns 201 (the row is committed).
 - **Channels:** publisher and `UserInbox.declare/delete` open a channel per call and close it in `ensure`; each consumer owns its channel. Don't share a channel across threads without a `Mutex`, never leave channels open (Bunny's ~2047 per-connection limit).
@@ -62,6 +63,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `config.action_cable.allowed_request_origins` includes `http://localhost:5173` (the Vite origin) in `config/application.rb`.
 - **Frontend:** `action_cable/cable.js` (`getCable()`, one consumer per session with the JWT subprotocol; `disconnectCable()`), `action_cable/inbox.js` (`startInbox()`/`stopInbox()`, one InboxChannel subscription per tab; `useInboxMessages(handler)` for pages). `components/InboxNotifier.jsx`, mounted in `ProtectedRoute`, starts/stops the inbox and shows one Mantine notification summarising `backlog` messages ("N new messages while you were away"). `Chat.jsx`/`Room.jsx` keep messages for their chat/room; `Chats.jsx` updates previews and reloads the list for a chat it doesn't know yet.
 - **Duplicate handling:** the sender gets their own message twice (POST response + their inbox copy); `addMessage` skips ids it already has. The notifier ignores your own messages.
+
+## ERB desktop frontend (as of 2026-12-09)
+
+Server-rendered pages on `localhost:3000`, same DB and models as the API. Routes in a `scope module: :web` block in `config/routes.rb`.
+
+- `GET /` (`Web::HomeController`): a mobile User-Agent (`Mobi|Android|iPhone|iPad|iPod`) is redirected to the React app (`config.x.react_app_url`, env `REACT_APP_URL`, default `http://localhost:5173`); a desktop goes to `/room` (logged in) or `/login`.
+- Pages: `/login`, `/signup`, `DELETE /logout`, `/room` (main room) and `/rooms/:id`, `/chats`, `/chats/:id`, `/people` (Start chat / Open chat). Messages are plain form posts (`POST /rooms/:room_id/messages`, `/chats/:chat_id/messages`) answered with a 303 redirect (Turbo Drive needs 303; failed forms render with 422).
+- **`Web::BaseController < ActionController::Base`** (the JSON controllers are `::API`): `protect_from_forgery`, `require_login` (redirect to `/login`, not Devise's `authenticate_user!`), `current_user` from `session[:user_id]` **+ `session[:user_jti]`**: rotating the jti (API logout, password change) also ends ERB sessions. `log_in` calls `reset_session` first (fixation). Password check is Devise's `valid_password?`.
+- `find_chat` raises `RecordNotFound` for non-participants → `public/404.html`, same rule as the API. Message posts reuse the model, so the RabbitMQ publish happens exactly as for the API.
+- **Live updates:** `ApplicationCable::Connection` uses the JWT subprotocol when offered; with no token it falls back to the session user (same jti check). An invalid token never falls back. `app/javascript/inbox.js` (importmap; `@rails/actioncable` pinned to the gem's `actioncable.esm.js`) holds one `InboxChannel` subscription per tab across Turbo navigations, appends messages for the open room/chat (`#messages` `data-room-id`/`data-chat-id`, skips ids already on the page, builds DOM with `textContent` only) and shows "N new messages while you were away" for `backlog` ones. `_message.html.erb` and `buildMessage()` must keep the same markup. Logout is a full page load (`data-turbo=false`) so the socket closes.
+- Times are rendered as `<time datetime>` and turned into the browser's local time by `local_time.js`. Enter sends, Shift+Enter is a newline (`composer.js`).
+- Styles: `app/assets/stylesheets/application.css` (propshaft), same teal/blue palette, `light-dark()` follows the OS theme. Helpers in `app/helpers/web_helper.rb` (`user_avatar` with photo or initials gradient).
+- Rack-attack throttles `/login` and `/signup` together with the API paths (`THROTTLED_LOGIN_PATHS`, `THROTTLED_SIGNUP_PATHS`).
+- Not in ERB (React only): profile/avatar upload, password change, settings, account deletion.
+- Specs: `spec/requests/web/*` (use `web_login(user)` from `spec/support/auth_helpers.rb`), session fallback in `spec/channels/application_cable/connection_spec.rb`. CSRF spec turns `ActionController::Base.allow_forgery_protection` on in an `around` block (it's off in test).
 
 ## Avatars (Active Storage)
 
@@ -76,7 +92,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Restart the Rails server after a migration.** A server started before `db:migrate` keeps the old column list cached and raises `unknown attribute 'room_id'`-style 500s, while specs (fresh process) pass. `touch tmp/restart.txt` restarts Puma without stopping `bin/dev`.
 
-- `POST /api/v1/chats` with a `recipient_id` you already have a chat with returns that existing chat (200) instead of a 422, so "open chat" buttons can always POST.
+- `POST /api/v1/chats` with a `recipient_id` you already have a chat with returns that existing chat (200) instead of a 422, so "open chat" buttons can always POST. API and ERB both go through `Chat.open_between(user, other_id)`, which also handles both users opening the chat at the same moment: the unique index stops the second insert (`RecordNotUnique`) and that request returns the first one's chat instead of a 500. Spec in `chat_spec.rb` replays it step by step.
 - `GET /api/v1/chats` returns each chat with `other_user` and `last_message`, newest activity first. Last messages are loaded in **one** query (`last_messages_by_chat_id`, Postgres `DISTINCT ON (chat_id)`), not per chat; `chats_spec.rb` has a query-count spec that fails if an N+1 comes back.
 - `DELETE /api/v1/users/:id` requires the account's current `password` (checked with `valid_password?`); destroys the user and, via `dependent: :destroy`, their chats and those chats' messages.
 - `PATCH /api/v1/users/:id` with `password` requires `current_password` and then revokes all the user's JWTs (see Auth flow); the frontend should treat a successful password change as a logout.
@@ -117,8 +133,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The teacher's grading: max 20 points. **All four mandatory requirements are needed to pass** (10 pts); each optional one is worth up to 2 pts.
 
 **Mandatory**
-- [ ] GUI: web app + mobile/desktop app. The React web app is done; the **ERB desktop frontend is missing** (block 5). Still to confirm with the teacher: does "React web + ERB desktop" count?
-- [ ] Login on every frontend against one shared DB. React (JWT) is done; ERB login is missing (block 5).
+- [x] GUI: React app (mobile/web, port 5173) + ERB desktop app (port 3000, `/` sends phones to React). Done 2026-12-09, waiting for the user's review. Still to confirm with the teacher: does "React web + ERB desktop" count?
+- [x] Login on every frontend against one shared DB: React (JWT) and ERB (session cookie), same `users` table.
 - [x] Opening the app lands in the **main room**; everyone can post, only logged-in users can read.
 - [x] Offline users' messages **wait in their RabbitMQ queue** until they log in and pick them up (per-user inbox queues + "while you were away" toast). Verified on CloudAMQP.
 
@@ -133,15 +149,7 @@ The teacher's grading: max 20 points. **All four mandatory requirements are need
 **Workflow for these blocks** (user's choice): Claude writes the code (backend and React), finishes one block completely (specs, mutation check, Playwright check against the real app, CLAUDE.md), then stops and shows the changes for review before starting the next one.
 
 **Next session, in order:**
-1. **Commit first.** Nothing since `104a2ac` is committed (main room, avatars, inbox queues, the `image_processing` security update, the CI fix). Ask the user before committing.
-2. **Block 5: ERB desktop frontend (last mandatory piece).** The agreed approach: keep `config.api_only = true` and don't touch `Api::V1`.
-   - `config/application.rb`: add `ActionDispatch::Flash` and `Rack::MethodOverride`; add `http://localhost:3000` to `allowed_request_origins`. The session store currently uses `Rails.cache` (`:memory_store` in dev). Check whether ERB sessions survive a restart, and whether a cookie store is needed.
-   - `Web::BaseController < ActionController::Base` with `protect_from_forgery` and its own `require_login` (Devise's `authenticate_user!` would redirect to `/api/v1/login`).
-   - `Web::SessionsController`: GET/POST `/login`, DELETE `/logout` (`valid_password?` + `sign_in`/`sign_out`). Signup can come later.
-   - `root "web/home#index"` reads the `User-Agent`: mobile → redirect to the React app (`localhost:5173`), desktop → ERB main room.
-   - ERB pages: main room, chats list + chat, with the same participant 404 rule as the API. Plain form posts first.
-   - Live updates: in `ApplicationCable::Connection`, fall back to the session user (`env["warden"].user`) when there's no JWT subprotocol, so ERB pages can use `InboxChannel` (`@rails/actioncable` via importmap; propshaft, importmap, turbo and stimulus are already in the Gemfile).
-   - **Must-have spec:** the API still returns 401 for a request with only a session cookie and no JWT.
-3. Block 3 (timestamps), block 4 (notifications; also move the toast below the navbar, as it currently covers the avatar menu while showing), then block 7 (files).
+1. User reviews block 5 (ERB desktop frontend), then commit it (ask first).
+2. Block 3 (timestamps), block 4 (notifications; also move the React toast below the navbar, as it currently covers the avatar menu while showing), then block 7 (files).
 
-**Loose ends:** the unused `chat_queue` may still exist in CloudAMQP (can be deleted in its dashboard); `app/channels/appearence_channel.rb` is an empty leftover; `frontend/.playwright-mcp/` (test screenshots) isn't in `.gitignore`.
+**Loose ends:** the unused `chat_queue` may still exist in CloudAMQP (can be deleted in its dashboard); `frontend/.playwright-mcp/` (test screenshots) is now in `frontend/.gitignore`.

@@ -1,0 +1,27 @@
+<% content_for :title, "Chats" %>
+<header class="page-header">
+  <span class="eyebrow">Messages</span>
+  <h1>Your <span class="highlight">chats</span></h1>
+  <p class="muted">Private conversations. Start a new one from <%= link_to "People", people_path %>.</p>
+</header>
+
+<% if @chats.empty? %>
+  <div class="glass card muted">No chats yet.</div>
+<% else %>
+  <div class="list glass">
+    <% @chats.each do |chat| %>
+      <% other = chat.users.find { |user| user != current_user } %>
+      <% last = @last_messages[chat.id] %>
+      <%= link_to chat_path(chat), class: "list-item" do %>
+        <%= user_avatar(other, size: 44) %>
+        <div class="grow">
+          <div class="list-title"><%= user_name(other) %></div>
+          <div class="muted truncate">
+            <% if last %><%= "You: " if last.sender_id == current_user.id %><%= last.content %><% else %>No messages yet<% end %>
+          </div>
+        </div>
+        <% if last %><span class="muted small"><%= local_time(last.created_at, format: "short") %></span><% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

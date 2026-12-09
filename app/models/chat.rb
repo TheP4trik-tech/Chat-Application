@@ -9,6 +9,23 @@ class Chat < ApplicationRecord
   # If there is a chat between these users, it must be unique
   validate :unique_user_pair, on: :create
 
+  # Chats between two users, whichever of them started it
+  scope :between, ->(user_id, other_id) {
+    where(sender_id: user_id, recipient_id: other_id).or(where(sender_id: other_id, recipient_id: user_id))
+  }
+
+  # "Open chat": the existing chat with that person, or a new one. Not saved if invalid
+  # (check persisted?); previously_new_record? tells a new chat from an existing one.
+  #
+  # Race: when both people click at the same moment, both requests find nothing and pass
+  # unique_user_pair; the unique index then stops the second insert. That request returns
+  # the chat the first one just created instead of failing with a 500.
+  def self.open_between(user, other_id)
+    between(user.id, other_id).first || create(sender: user, recipient_id: other_id)
+  rescue ActiveRecord::RecordNotUnique
+    between(user.id, other_id).first!
+  end
+
   def users
     [ sender, recipient ]
   end
@@ -18,10 +35,7 @@ class Chat < ApplicationRecord
   def unique_user_pair
     return if sender_id.blank? || recipient_id.blank?
 
-    duplicate = Chat.where(sender_id: sender_id, recipient_id: recipient_id)
-                     .or(Chat.where(sender_id: recipient_id, recipient_id: sender_id))
-                     .where.not(id: id)
-                     .exists?
+    duplicate = Chat.between(sender_id, recipient_id).where.not(id: id).exists?
 
     errors.add(:base, "a chat between these users already exists") if duplicate
   end

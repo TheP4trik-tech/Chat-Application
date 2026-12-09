@@ -5,6 +5,12 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   private
 
+  # Devise's sign_up stores the new user in the session cookie, which the API would then
+  # accept without a JWT. The token still goes out in the Authorization header.
+  def sign_up(resource_name, resource)
+    sign_in(resource_name, resource, store: false)
+  end
+
   def configure_sign_up_params
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :first_name, :last_name ])
   end

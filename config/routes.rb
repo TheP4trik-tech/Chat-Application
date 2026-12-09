@@ -17,6 +17,27 @@ Rails.application.routes.draw do
     post "api/v1/signup", to: "users/registrations#create", as: :user_registration
   end
 
+  # ERB desktop frontend (app/controllers/web): HTML pages with a session cookie login.
+  # Same database and models as the API; the React app on :5173 keeps using /api/v1 + JWT.
+  scope module: :web do
+    root "home#index"
+
+    get "login", to: "sessions#new"
+    post "login", to: "sessions#create"
+    delete "logout", to: "sessions#destroy"
+    get "signup", to: "registrations#new"
+    post "signup", to: "registrations#create"
+
+    get "room", to: "rooms#main", as: :main_room
+    resources :rooms, only: [ :show ] do
+      resources :messages, only: [ :create ], controller: "room_messages"
+    end
+    resources :chats, only: [ :index, :show, :create ] do
+      resources :messages, only: [ :create ]
+    end
+    resources :people, only: [ :index ]
+  end
+
   namespace :api do
     namespace :v1 do
       resources :users, only: [ :index, :show, :update, :destroy ] do

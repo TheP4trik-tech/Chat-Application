@@ -65,4 +65,31 @@ RSpec.describe ApplicationCable::Connection, type: :channel do
 
     expect { connect_with_protocols("actioncable-v1-json", token) }.to have_rejected_connection
   end
+
+  # ERB desktop pages have no JWT: the WebSocket logs in with the session cookie
+  describe "session fallback (ERB pages)" do
+    it "connects with the session's user when no token is offered" do
+      connect "/cable", session: { user_id: user.id, user_jti: user.reload.jti }
+
+      expect(connection.current_user).to eq(user)
+    end
+
+    it "rejects a session whose jti was rotated (logout elsewhere / password change)" do
+      old_jti = user.reload.jti
+      User.revoke_jwt(nil, user)
+
+      expect { connect "/cable", session: { user_id: user.id, user_jti: old_jti } }.to have_rejected_connection
+    end
+
+    it "rejects a session with only a user id" do
+      expect { connect "/cable", session: { user_id: user.id } }.to have_rejected_connection
+    end
+
+    it "does not fall back to the session when an invalid token is offered" do
+      expect do
+        connect "/cable", session: { user_id: user.id, user_jti: user.reload.jti },
+                          headers: { "Sec-WebSocket-Protocol" => "actioncable-v1-json, not-a-jwt" }
+      end.to have_rejected_connection
+    end
+  end
 end

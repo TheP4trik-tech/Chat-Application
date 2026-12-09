@@ -21,16 +21,11 @@ module Api
       end
 
       def create
-        # Opening a chat with someone you already talk to returns the existing one
-        existing = Chat.where(sender_id: current_user.id, recipient_id: params[:recipient_id])
-                       .or(Chat.where(sender_id: params[:recipient_id], recipient_id: current_user.id))
-                       .first
-        return render json: { chat: chat_json(existing) }, status: :ok if existing
+        # Opening a chat with someone you already talk to returns the existing one (200)
+        chat = Chat.open_between(current_user, params[:recipient_id])
 
-        chat = Chat.new(sender: current_user, recipient_id: params[:recipient_id])
-
-        if chat.save
-          render json: { chat: chat_json(chat) }, status: :created
+        if chat.persisted?
+          render json: { chat: chat_json(chat) }, status: chat.previously_new_record? ? :created : :ok
         else
           render json: { errors: chat.errors.full_messages }, status: :unprocessable_content
         end

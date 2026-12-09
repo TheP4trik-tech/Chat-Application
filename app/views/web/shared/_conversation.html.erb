@@ -1,0 +1,14 @@
+<%# messages, form_url, show_sender, and data for live updates (room_id or chat_id) %>
+<div class="messages" id="messages"
+     data-room-id="<%= local_assigns[:room_id] %>" data-chat-id="<%= local_assigns[:chat_id] %>"
+     data-show-sender="<%= show_sender %>">
+  <% if messages.empty? %>
+    <p class="muted empty">No messages yet. Say hello!</p>
+  <% end %>
+  <%= render partial: "web/shared/message", collection: messages, locals: { show_sender: show_sender } %>
+</div>
+
+<%= form_with model: Message.new, url: form_url, scope: :message, class: "composer", id: "composer" do |f| %>
+  <%= f.text_area :content, rows: 1, maxlength: 1000, required: true, placeholder: "Write a message… (Enter to send, Shift+Enter for a new line)", autofocus: true %>
+  <%= f.submit "Send", class: "btn btn-primary" %>
+<% end %>

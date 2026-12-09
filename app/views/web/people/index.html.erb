@@ -1,0 +1,21 @@
+<% content_for :title, "People" %>
+<header class="page-header">
+  <span class="eyebrow">Community</span>
+  <h1>Find <span class="highlight">people</span></h1>
+  <p class="muted">Everyone with an account. Open a private chat with anyone.</p>
+</header>
+
+<div class="grid">
+  <% @people.each do |person| %>
+    <div class="glass card person">
+      <%= user_avatar(person, size: 56) %>
+      <div class="list-title"><%= user_name(person) %></div>
+      <% if (chat = @chat_by_user_id[person.id]) %>
+        <%= link_to "Open chat", chat_path(chat), class: "btn btn-ghost" %>
+      <% else %>
+        <%= button_to "Start chat", chats_path, params: { recipient_id: person.id }, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if @people.empty? %><div class="glass card muted">Nobody else here yet.</div><% end %>
+</div>

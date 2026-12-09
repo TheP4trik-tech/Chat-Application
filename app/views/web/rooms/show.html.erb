@@ -1,0 +1,19 @@
+<% content_for :title, @room.name %>
+<section class="conversation glass">
+  <header class="conversation-header">
+    <div>
+      <span class="eyebrow">Room</span>
+      <h1># <%= @room.name %></h1>
+    </div>
+    <% if @rooms.size > 1 %>
+      <nav class="room-tabs">
+        <% @rooms.each do |room| %>
+          <%= link_to room.name, room.name == Room::MAIN_NAME ? main_room_path : room_path(room),
+                      class: [ "chip", ("active" if room == @room) ] %>
+        <% end %>
+      </nav>
+    <% end %>
+  </header>
+  <%= render "web/shared/conversation", messages: @messages, show_sender: true, room_id: @room.id,
+             form_url: room_messages_path(@room) %>
+</section>
