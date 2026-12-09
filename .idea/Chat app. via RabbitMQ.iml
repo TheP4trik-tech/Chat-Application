@@ -76,11 +76,10 @@
     <orderEntry type="library" scope="PROVIDED" name="factory_bot (v6.7.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="factory_bot_rails (v6.5.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="faker (v3.8.0, RVM: ruby-3.3.14) [gem]" level="application" />
-    <orderEntry type="library" scope="PROVIDED" name="ffi (v1.17.4, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="fugit (v1.14.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="globalid (v1.5.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="i18n (v1.15.2, RVM: ruby-3.3.14) [gem]" level="application" />
-    <orderEntry type="library" scope="PROVIDED" name="image_processing (v1.14.0, RVM: ruby-3.3.14) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="image_processing (v2.3.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="importmap-rails (v2.2.3, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="io-console (v0.9.5, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="irb (v1.19.0, RVM: ruby-3.3.14) [gem]" level="application" />
@@ -95,7 +94,6 @@
     <orderEntry type="library" scope="PROVIDED" name="mail (v2.9.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="marcel (v1.2.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="matrix (v0.4.3, RVM: ruby-3.3.14) [gem]" level="application" />
-    <orderEntry type="library" scope="PROVIDED" name="mini_magick (v5.4.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="mini_mime (v1.1.5, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="minitest (v6.1.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="msgpack (v1.8.7, RVM: ruby-3.3.14) [gem]" level="application" />
@@ -151,7 +149,6 @@
     <orderEntry type="library" scope="PROVIDED" name="rubocop-rails (v2.38.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rubocop-rails-omakase (v1.1.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="ruby-progressbar (v1.13.0, RVM: ruby-3.3.14) [gem]" level="application" />
-    <orderEntry type="library" scope="PROVIDED" name="ruby-vips (v2.3.0, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rubyzip (v3.7.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="securerandom (v0.4.1, RVM: ruby-3.3.14) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="selenium-webdriver (v4.54.0, RVM: ruby-3.3.14) [gem]" level="application" />
