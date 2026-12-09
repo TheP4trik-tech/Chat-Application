@@ -23,6 +23,7 @@ import PublicNavbar from '../components/PublicNavbar.jsx'
 import AuroraBackground from '../components/AuroraBackground.jsx'
 import { heroGradient } from '../theme.js'
 import { textGradient } from '../utils/textGradient.js'
+import { saveCurrentUser } from '../utils/currentUser.js'
 
 // Why the user was sent here (?reason=...), set by apiFetch on a 401 and by Profile after a password change
 const SESSION_NOTICES = {
@@ -63,8 +64,8 @@ function AuthPage() {
           if (response.ok) {
               localStorage.setItem('token', token)
               const user = data.user
-              localStorage.setItem('user', JSON.stringify({id: user.id, first_name: user.first_name, last_name: user.last_name}))
-              window.location.href = '/users'
+              saveCurrentUser(user)
+              window.location.href = '/room'
           } else {
               // Signup errors come as `errors: [...]`, a failed login as `error: "..."`
               setError(data.errors?.join(', ') || data.error || 'Something went wrong. Please try again.')

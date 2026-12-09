@@ -3,7 +3,7 @@ module Api
     class ChatsController < BaseController
       def index
         chats = Chat.where(sender_id: current_user.id).or(Chat.where(recipient_id: current_user.id))
-                    .includes(:sender, :recipient)
+                    .includes(sender: { avatar_attachment: :blob }, recipient: { avatar_attachment: :blob })
         # One query for every chat's newest message instead of one query per chat (N+1)
         last_messages = last_messages_by_chat_id(chats.map(&:id))
         # Newest activity first
@@ -56,7 +56,7 @@ module Api
         other_user = chat.users.find { |user| user.id != current_user.id }
         {
           id: chat.id,
-          other_user: { id: other_user.id, first_name: other_user.first_name, last_name: other_user.last_name },
+          other_user: other_user.public_attributes,
           last_message: last_message && {
             content: last_message.content,
             sender_id: last_message.sender_id,

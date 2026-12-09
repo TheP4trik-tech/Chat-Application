@@ -11,14 +11,16 @@ import {
     IconSun,
     IconUserCircle,
     IconUsers,
+    IconWorld,
 } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-import { clearSession, getCurrentUser } from '../utils/currentUser.js'
+import { clearSession, useCurrentUser } from '../utils/currentUser.js'
 import { textGradient } from '../utils/textGradient.js'
 import { glassSurface } from '../theme.js'
 import UserAvatar from './UserAvatar.jsx'
 
 const links = [
+    { to: '/room', label: 'Main room', icon: IconWorld },
     { to: '/chats', label: 'Chats', icon: IconMessages },
     { to: '/users', label: 'People', icon: IconUsers },
     { to: '/profile', label: 'Profile', icon: IconUserCircle },
@@ -27,6 +29,7 @@ const links = [
 
 // A single chat (/chat/5) still belongs to the "Chats" tab
 function isActive(pathname, to) {
+    if (to === '/room') return pathname === '/room' || pathname.startsWith('/room/')
     if (to === '/chats') return pathname === '/chats' || pathname.startsWith('/chat/')
     return pathname === to
 }
@@ -141,7 +144,7 @@ function Navbar() {
     const navigate = useNavigate()
     const { colorScheme, setColorScheme } = useMantineColorScheme()
     const isDark = colorScheme === 'dark'
-    const user = getCurrentUser()
+    const user = useCurrentUser()
 
     const handleLogout = async () => {
         await apiFetch('/api/v1/logout', { method: 'DELETE' })
@@ -167,7 +170,7 @@ function Navbar() {
             >
                 <Group justify="space-between" wrap="nowrap" w="100%">
                     {/* Same logo as the public navbar */}
-                    <Group gap={10} component={Link} to="/chats" wrap="nowrap" style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <Group gap={10} component={Link} to="/room" wrap="nowrap" style={{ textDecoration: 'none', color: 'inherit' }}>
                         <motion.div whileHover={{ rotate: -8, scale: 1.08 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}>
                             <ThemeIcon size={36} radius="xl" variant="gradient" gradient={{ from: 'teal', to: 'blue', deg: 45 }}>
                                 <IconMessageCircle2Filled size={20} />

@@ -1,0 +1,50 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - link [ref=f1e6] [cursor=pointer]:
+        - /url: /room
+        - paragraph [ref=f1e11]: Chattero
+      - generic [ref=f1e12]:
+        - link [ref=f1e13]:
+          - /url: /room
+          - paragraph [ref=f1e20]: Main room
+        - link [ref=f1e21]:
+          - /url: /chats
+          - paragraph [ref=f1e26]: Chats
+        - link [ref=f1e27]:
+          - /url: /users
+          - paragraph [ref=f1e34]: People
+        - link [ref=f1e35]:
+          - /url: /profile
+          - paragraph [ref=f1e41]: Profile
+        - link [ref=f1e42]:
+          - /url: /settings
+          - paragraph [ref=f1e47]: Settings
+      - generic [ref=f1e48]:
+        - button "Toggle color scheme" [ref=f1e49]
+        - button "Account menu" [ref=f1e54]:
+          - generic "Carol Test" [ref=f1e57]: CT
+  - generic [ref=f1e62]:
+    - generic [ref=f1e63]:
+      - generic [ref=f1e70]:
+        - paragraph [ref=f1e71]: Main room
+        - paragraph [ref=f1e72]: Everyone can write here · only logged-in users can read
+      - generic [ref=f1e73]: Public room
+    - generic [ref=f1e87]:
+      - generic [ref=f1e88]: Today
+      - generic [ref=f1e91]:
+        - generic [ref=f1e92]:
+          - generic "te test" [ref=f1e94]: TT
+          - paragraph [ref=f1e95]: te test
+        - paragraph [ref=f1e97]: Hello
+        - generic "9. 12. 2026 17:04" [ref=f1e98]:
+          - paragraph [ref=f1e99]: 17:04
+    - generic [ref=f1e100]:
+      - generic [ref=f1e101]:
+        - generic [ref=f1e102]:
+          - progressbar "Message length"
+        - paragraph [ref=f1e103]: 0 / 1000
+      - generic [ref=f1e105]:
+        - textbox "Message" [ref=f1e108]:
+          - /placeholder: Message everyone...
+        - button "Send message" [disabled] [ref=f1e109]

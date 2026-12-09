@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:3000',
+      // avatar images (Active Storage serves them under /rails/active_storage/...)
+      '/rails': 'http://localhost:3000',
     },
   },
 })

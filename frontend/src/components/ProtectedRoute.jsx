@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router'
 import Navbar from './Navbar.jsx'
+import InboxNotifier from './InboxNotifier.jsx'
 import { AppBackdrop } from './AppPage.jsx'
 import { heroGradient } from '../theme.js'
 
@@ -17,6 +18,7 @@ function ProtectedRoute() {
     return (
         <div style={{ minHeight: '100svh', background: heroGradient, position: 'relative' }}>
             <AppBackdrop />
+            <InboxNotifier />
             <Navbar />
             <div style={{ position: 'relative', zIndex: 1 }}>
                 <Outlet />

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Box, Button, Group, Skeleton, Stack, Text, TextInput, ThemeIcon, UnstyledButton } from '@mantine/core'
 import { IconMessageCirclePlus, IconMessages, IconSearch } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-import { subscribeToChat } from '../action_cable/chat_channel.js'
+import { useInboxMessages } from '../action_cable/inbox.js'
 import { getCurrentUser } from '../utils/currentUser.js'
 import { formatChatTime } from '../utils/time.js'
 import { PageHeader, PageShell, SectionCard } from '../components/AppPage.jsx'
@@ -74,27 +74,24 @@ function Chats() {
 
     const currentUserId = getCurrentUser()?.id
 
-    useEffect(() => {
+    const loadChats = () =>
         apiFetch('/api/v1/chats')
             .then(response => response.json())
             .then(data => setChats(data.chats))
             .finally(() => setLoading(false))
-    }, [])
 
-    // subscribe to every chat in the list, and when a message arrives,
-    // update that chat's last message
-    const chatIds = chats.map(chat => chat.id).join(',')
-    useEffect(() => {
-        if (!chatIds) return
-        const subscriptions = chatIds.split(',').map(chatId =>
-            subscribeToChat(chatId, {
-                received: (message) => setChats(prev => prev.map(chat =>
-                    chat.id === message.chat_id ? { ...chat, last_message: message } : chat
-                )),
-            })
-        )
-        return () => subscriptions.forEach(subscription => subscription?.unsubscribe())
-    }, [chatIds])
+    useEffect(() => { loadChats() }, [])
+
+    // A private message from the inbox updates that chat's preview. If the chat isn't in
+    // the list yet (someone just wrote to you for the first time), reload the list.
+    useInboxMessages((message) => {
+        if (!message.chat_id) return
+        if (chats.some(chat => chat.id === message.chat_id)) {
+            setChats(prev => prev.map(chat => chat.id === message.chat_id ? { ...chat, last_message: message } : chat))
+        } else {
+            loadChats()
+        }
+    })
 
     const visibleChats = chats
         .filter(chat =>

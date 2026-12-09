@@ -2,7 +2,7 @@ module Api
   module V1
     class UsersController < BaseController
       def index
-        users = User.where.not(id: current_user.id)
+        users = User.where.not(id: current_user.id).with_attached_avatar
         render json: { users: users.map { |user| user_json(user) } }
       end
 
@@ -60,7 +60,7 @@ module Api
       end
 
       def user_json(user, include_email: false)
-        json = { id: user.id, first_name: user.first_name, last_name: user.last_name, created_at: user.created_at }
+        json = user.public_attributes.merge(created_at: user.created_at)
         json[:email] = user.email if include_email
         json
       end

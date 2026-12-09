@@ -6,7 +6,8 @@ RSpec.describe Message, type: :model do
   let(:chat) { create(:chat, sender: sender, recipient: recipient) }
 
   describe 'associations' do
-    it { should belong_to(:chat) }
+    it { should belong_to(:chat).optional }
+    it { should belong_to(:room).optional }
     it { should belong_to(:sender).class_name('User') }
   end
 
@@ -49,12 +50,39 @@ RSpec.describe Message, type: :model do
       message = build(:message, chat: nil, sender: sender)
 
       expect { message.valid? }.not_to raise_error
-      expect(message.errors[:chat]).to include("must exist")
+    end
+  end
+
+  describe 'chat or room (exactly one)' do
+    let(:room) { create(:room) }
+
+    it "is valid in a room, for any user (rooms are public)" do
+      message = build(:message, chat: nil, room: room, sender: create(:user))
+      expect(message).to be_valid
     end
 
-    it "the database rejects a nil chat_id even without validations" do
-      message = build(:message, chat: nil, sender: sender)
-      expect { message.save(validate: false) }.to raise_error(ActiveRecord::NotNullViolation)
+    it "is invalid with neither a chat nor a room" do
+      message = build(:message, chat: nil, room: nil, sender: sender)
+
+      expect(message).not_to be_valid
+      expect(message.errors[:base]).to include("message must belong to either a chat or a room")
+    end
+
+    it "is invalid with both a chat and a room" do
+      message = build(:message, chat: chat, room: room, sender: sender)
+
+      expect(message).not_to be_valid
+      expect(message.errors[:base]).to include("message must belong to either a chat or a room")
+    end
+
+    it "the database rejects neither even without validations" do
+      message = build(:message, chat: nil, room: nil, sender: sender)
+      expect { message.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation)
+    end
+
+    it "the database rejects both even without validations" do
+      message = build(:message, chat: chat, room: room, sender: sender)
+      expect { message.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation)
     end
   end
 
@@ -65,10 +93,26 @@ RSpec.describe Message, type: :model do
       message = create(:message, chat: chat, sender: recipient, content: "hello")
 
       expect(RabbitmqPublisher).to have_received(:new).with(
-        message: hash_including(id: message.id, chat_id: chat.id, sender_id: recipient.id, content: "hello",
-                                created_at: message.created_at)
+        message: hash_including(id: message.id, chat_id: chat.id, room_id: nil, sender_id: recipient.id, content: "hello",
+                                created_at: message.created_at),
+        # private message: one copy into each participant's inbox
+        routing_keys: contain_exactly("user.#{sender.id}", "user.#{recipient.id}")
       )
       expect(publisher).to have_received(:publish)
+    end
+
+    it "publishes a room message with room_id and the sender's name" do
+      publisher = instance_double(RabbitmqPublisher, publish: nil)
+      allow(RabbitmqPublisher).to receive(:new).and_return(publisher)
+      room = create(:room)
+      message = create(:message, chat: nil, room: room, sender: sender, content: "hi all")
+
+      expect(RabbitmqPublisher).to have_received(:new).with(
+        message: hash_including(id: message.id, chat_id: nil, room_id: room.id, content: "hi all",
+                                sender: { id: sender.id, first_name: sender.first_name, last_name: sender.last_name, avatar_url: nil }),
+        # room message: one key that every inbox is bound to ("room.*")
+        routing_keys: [ "room.#{room.id}" ]
+      )
     end
 
     it "does not publish when the transaction rolls back" do

@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react'
-import { Alert, Badge, Box, Button, Group, Paper, PasswordInput, SimpleGrid, Stack, Skeleton, TextInput, Title } from '@mantine/core'
-import { IconAlertCircleFilled, IconCalendar, IconCircleCheckFilled, IconKey, IconMail, IconUserEdit } from '@tabler/icons-react'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Badge, Box, Button, FileButton, Group, Paper, PasswordInput, SimpleGrid, Stack, Skeleton, TextInput, Title } from '@mantine/core'
+import { IconAlertCircleFilled, IconCalendar, IconCamera, IconCircleCheckFilled, IconKey, IconMail, IconTrash, IconUserEdit } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-import { clearSession, getCurrentUser } from '../utils/currentUser.js'
+import { clearSession, getCurrentUser, saveCurrentUser } from '../utils/currentUser.js'
 import { formatDate } from '../utils/time.js'
 import { PageHeader, PageShell, SectionCard } from '../components/AppPage.jsx'
 import { glassSurface } from '../theme.js'
 import UserAvatar from '../components/UserAvatar.jsx'
 import { gradientBackground, userGradient } from '../utils/avatar.js'
+
+// Must match User::AVATAR_CONTENT_TYPES / AVATAR_MAX_SIZE (app/models/user.rb).
+// Checked here only to give a quick message; the server checks again (and sniffs the bytes).
+const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 
 function Profile() {
     const [user, setUser] = useState(null)
@@ -23,6 +28,10 @@ function Profile() {
     const [newPasswordConfirmation, setNewPasswordConfirmation] = useState('')
     const [passwordError, setPasswordError] = useState(null)
     const [isSavingPassword, setIsSavingPassword] = useState(false)
+
+    const [avatarError, setAvatarError] = useState(null)
+    const [isSavingAvatar, setIsSavingAvatar] = useState(false)
+    const resetAvatarInput = useRef(null)
 
     useEffect(() => {
         const { id } = getCurrentUser()
@@ -55,7 +64,7 @@ function Profile() {
             if (response.ok) {
                 setUser(data.user)
                 // keep the saved copy (used by the navbar avatar) in sync with the new name
-                localStorage.setItem('user', JSON.stringify({ id: data.user.id, first_name: data.user.first_name, last_name: data.user.last_name }))
+                saveCurrentUser(data.user)
                 setNameSuccess(true)
             } else {
                 setNameError(data.errors?.join(', ') || 'Could not update your name.')
@@ -64,6 +73,41 @@ function Profile() {
             setNameError('Could not reach the server.')
         } finally {
             setIsSavingName(false)
+        }
+    }
+
+    // PUT uploads (multipart form, field "avatar"), DELETE goes back to initials.
+    // No Content-Type header for the upload: the browser sets multipart + boundary itself.
+    const changeAvatar = async (file) => {
+        // we already hold the File; clearing the input lets the same image be picked again
+        resetAvatarInput.current?.()
+        setAvatarError(null)
+        if (file) {
+            if (!AVATAR_TYPES.includes(file.type)) return setAvatarError('Please choose a PNG, JPEG, WebP or GIF image.')
+            if (file.size > AVATAR_MAX_BYTES) return setAvatarError('That image is bigger than 2 MB.')
+        }
+
+        setIsSavingAvatar(true)
+        try {
+            let options = { method: 'DELETE' }
+            if (file) {
+                const form = new FormData()
+                form.append('avatar', file)
+                options = { method: 'PUT', body: form }
+            }
+            const response = await apiFetch(`/api/v1/users/${user.id}/avatar`, options)
+            const data = await response.json()
+
+            if (response.ok) {
+                setUser(prev => ({ ...prev, avatar_url: data.user.avatar_url }))
+                saveCurrentUser(data.user)
+            } else {
+                setAvatarError(data.errors?.join(', ') || 'Could not update your photo.')
+            }
+        } catch {
+            setAvatarError('Could not reach the server.')
+        } finally {
+            setIsSavingAvatar(false)
         }
     }
 
@@ -137,6 +181,27 @@ function Profile() {
                                         Member since {formatDate(user.created_at)}
                                     </Badge>
                                 </Group>
+                                <Group gap="xs" mt={6}>
+                                    {/* resetRef clears the picked file, so choosing the same image again still triggers onChange */}
+                                    <FileButton onChange={changeAvatar} accept={AVATAR_TYPES.join(',')} resetRef={resetAvatarInput}>
+                                        {(props) => (
+                                            <Button {...props} size="xs" radius="xl" variant="light" leftSection={<IconCamera size={14} />} loading={isSavingAvatar}>
+                                                {user.avatar_url ? 'Change photo' : 'Upload photo'}
+                                            </Button>
+                                        )}
+                                    </FileButton>
+                                    {user.avatar_url && (
+                                        <Button size="xs" radius="xl" variant="subtle" color="red" leftSection={<IconTrash size={14} />}
+                                                onClick={() => changeAvatar(null)} disabled={isSavingAvatar}>
+                                            Remove photo
+                                        </Button>
+                                    )}
+                                </Group>
+                                {avatarError && (
+                                    <Alert variant="light" color="red" icon={<IconAlertCircleFilled size={18} />} withCloseButton onClose={() => setAvatarError(null)} p="xs">
+                                        {avatarError}
+                                    </Alert>
+                                )}
                             </Stack>
                         ) : (
                             <Stack gap={8} pt="md">

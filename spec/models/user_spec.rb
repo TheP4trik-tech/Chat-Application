@@ -93,4 +93,68 @@ RSpec.describe User, type: :model do
       expect(Message.exists?(other_message.id)).to be(true)
     end
   end
+
+  describe "avatar" do
+    let(:user) { create(:user) }
+
+    it "accepts a PNG" do
+      user.avatar = avatar_upload
+      expect(user).to be_valid
+    end
+
+    it "rejects a non-image type" do
+      user.avatar = Rack::Test::UploadedFile.new(StringIO.new("hello"), "text/plain", original_filename: "notes.txt")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:avatar]).to include("must be a PNG, JPEG, WebP or GIF image")
+    end
+
+    it "rejects SVG (it can contain scripts)" do
+      svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+      user.avatar = Rack::Test::UploadedFile.new(StringIO.new(svg), "image/svg+xml", original_filename: "a.svg")
+
+      expect(user).not_to be_valid
+    end
+
+    it "rejects files over 2 MB" do
+      user.avatar = oversized_png_upload
+
+      expect(user).not_to be_valid
+      expect(user.errors[:avatar]).to include("must be smaller than 2 MB")
+    end
+
+    it "has no avatar_url without an avatar (frontend shows initials)" do
+      expect(user.avatar_url).to be_nil
+      expect(user.public_attributes).to eq(id: user.id, first_name: user.first_name, last_name: user.last_name, avatar_url: nil)
+    end
+  end
+
+  describe "RabbitMQ inbox queue" do
+    it "is created when the user signs up (after commit)" do
+      user = create(:user)
+      expect(UserInbox).to have_received(:declare).with(user.id)
+    end
+
+    it "is deleted with the account" do
+      user = create(:user)
+      user.destroy
+
+      expect(UserInbox).to have_received(:delete).with(user.id)
+    end
+
+    it "does not block signup when RabbitMQ is down" do
+      allow(UserInbox).to receive(:declare).and_raise(StandardError, "broker down")
+      allow(Rails.logger).to receive(:error)
+
+      expect { create(:user) }.to change(User, :count).by(1)
+      expect(Rails.logger).to have_received(:error).with(/broker down/)
+    end
+
+    it "does not block deleting an account when RabbitMQ is down" do
+      user = create(:user)
+      allow(UserInbox).to receive(:delete).and_raise(StandardError, "broker down")
+
+      expect { user.destroy }.to change(User, :count).by(-1)
+    end
+  end
 end

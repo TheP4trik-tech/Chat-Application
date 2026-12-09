@@ -22,7 +22,7 @@ RSpec.describe "Users::Sessions", type: :request do
         login
 
         expect(response.parsed_body).to eq(
-          "user" => { "id" => user.id, "first_name" => "Ada", "last_name" => "Lovelace" }
+          "user" => { "id" => user.id, "first_name" => "Ada", "last_name" => "Lovelace", "avatar_url" => nil }
         )
       end
 

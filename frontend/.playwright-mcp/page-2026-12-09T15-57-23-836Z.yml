@@ -1,0 +1,55 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - link [ref=f2e6] [cursor=pointer]:
+        - /url: /room
+        - paragraph [ref=f2e11]: Chattero
+      - generic [ref=f2e12]:
+        - link [ref=f2e13]:
+          - /url: /room
+          - paragraph [ref=f2e20]: Main room
+        - link [ref=f2e21]:
+          - /url: /chats
+          - paragraph [ref=f2e26]: Chats
+        - link [ref=f2e27]:
+          - /url: /users
+          - paragraph [ref=f2e34]: People
+        - link [ref=f2e35]:
+          - /url: /profile
+          - paragraph [ref=f2e41]: Profile
+        - link [ref=f2e42]:
+          - /url: /settings
+          - paragraph [ref=f2e47]: Settings
+      - generic [ref=f2e48]:
+        - button "Toggle color scheme" [ref=f2e49]
+        - button "Account menu" [ref=f2e54]:
+          - generic [ref=f2e55]: AT
+  - generic [ref=f2e62]:
+    - generic [ref=f2e63]:
+      - generic [ref=f2e70]:
+        - paragraph [ref=f2e71]: Main room
+        - paragraph [ref=f2e72]: Everyone can write here · only logged-in users can read
+      - generic [ref=f2e73]: Public room
+    - generic [ref=f2e86]:
+      - generic [ref=f2e87]:
+        - generic [ref=f2e88]: Today
+        - generic [ref=f2e91]:
+          - generic [ref=f2e92]:
+            - generic [ref=f2e93]: BT
+            - paragraph [ref=f2e95]: Bob Test
+          - paragraph [ref=f2e97]: Hey Alice, Bob from the API
+          - generic "9. 12. 2026 16:56" [ref=f2e98]:
+            - paragraph [ref=f2e99]: 16:56
+      - generic [ref=f2e114]:
+        - paragraph [ref=f2e116]: Hi everyone, Alice here
+        - generic "9. 12. 2026 16:57" [ref=f2e117]:
+          - paragraph [ref=f2e118]: 16:57
+    - generic [ref=f2e100]:
+      - generic [ref=f2e101]:
+        - generic [ref=f2e102]:
+          - progressbar "Message length"
+        - paragraph [ref=f2e103]: 0 / 1000
+      - generic [ref=f2e105]:
+        - textbox "Message" [active] [ref=f2e108]:
+          - /placeholder: Message everyone...
+        - button "Send message" [disabled] [ref=f2e109]

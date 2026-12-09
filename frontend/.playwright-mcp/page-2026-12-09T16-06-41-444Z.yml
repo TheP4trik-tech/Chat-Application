@@ -1,0 +1,74 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - link [ref=f2e6] [cursor=pointer]:
+        - /url: /room
+        - paragraph [ref=f2e11]: Chattero
+      - generic [ref=f2e12]:
+        - link [ref=f2e13]:
+          - /url: /room
+          - paragraph [ref=f2e19]: Main room
+        - link [ref=f2e20]:
+          - /url: /chats
+          - paragraph [ref=f2e25]: Chats
+        - link [ref=f2e26]:
+          - /url: /users
+          - paragraph [ref=f2e33]: People
+        - link [ref=f2e34]:
+          - /url: /profile
+          - paragraph [ref=f2e41]: Profile
+        - link [ref=f2e42]:
+          - /url: /settings
+          - paragraph [ref=f2e47]: Settings
+      - generic [ref=f2e48]:
+        - button "Toggle color scheme" [ref=f2e49]
+        - button "Account menu" [ref=f2e54]:
+          - generic "Carol Test" [ref=f2e315]: CT
+  - generic [ref=f2e186]:
+    - generic [ref=f2e188]:
+      - generic [ref=f2e189]: Account
+      - heading "Your profile" [level=1] [ref=f2e191]
+      - paragraph [ref=f2e192]: How other people see you on Chattero.
+    - generic [ref=f2e193]:
+      - generic [ref=f2e198]:
+        - generic "Carol Test" [ref=f2e316]: CT
+        - generic [ref=f2e201]:
+          - heading "Carol Test" [level=2] [ref=f2e202]
+          - generic [ref=f2e203]:
+            - generic [ref=f2e204]: avatartest_carol@example.com
+            - generic [ref=f2e210]: Member since 9. 12. 2026
+          - button "Upload photo" [ref=f2e317]
+      - generic [ref=f2e240]:
+        - generic [ref=f2e241]:
+          - generic [ref=f2e248]:
+            - paragraph [ref=f2e249]: Edit name
+            - paragraph [ref=f2e250]: Shown in chats and on the People page.
+          - generic [ref=f2e253]:
+            - generic [ref=f2e254]:
+              - generic [ref=f2e255]: First name
+              - textbox "First name" [ref=f2e257]: Carol
+            - generic [ref=f2e258]:
+              - generic [ref=f2e259]: Last name
+              - textbox "Last name" [ref=f2e261]: Test
+            - button "Save name" [ref=f2e262]
+        - generic [ref=f2e265]:
+          - generic [ref=f2e270]:
+            - paragraph [ref=f2e271]: Change password
+            - paragraph [ref=f2e272]: You'll need your current password.
+          - generic [ref=f2e275]:
+            - generic [ref=f2e276]:
+              - generic [ref=f2e277]: Current password
+              - generic [ref=f2e278]:
+                - textbox "Current password" [ref=f2e280]
+                - button "Toggle password visibility" [ref=f2e282]
+            - generic [ref=f2e288]:
+              - generic [ref=f2e289]: New password
+              - generic [ref=f2e290]:
+                - textbox "New password" [ref=f2e292]
+                - button "Toggle password visibility" [ref=f2e294]
+            - generic [ref=f2e300]:
+              - generic [ref=f2e301]: Confirm new password
+              - generic [ref=f2e302]:
+                - textbox "Confirm new password" [ref=f2e304]
+                - button "Toggle password visibility" [ref=f2e306]
+            - button "Update password" [ref=f2e312]

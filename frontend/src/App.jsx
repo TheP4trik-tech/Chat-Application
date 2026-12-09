@@ -8,6 +8,7 @@ import Users from './pages/Users.jsx'
 import Chats from './pages/Chats.jsx'
 import Profile from './pages/Profile.jsx'
 import Chat from './pages/Chat.jsx'
+import Room from './pages/Room.jsx'
 import {Navigate, Route, Routes, useLocation} from "react-router";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -44,6 +45,8 @@ function App() {
     <AnimatePresence mode="wait">
         <Routes location={location} key={routesKey}>
             <Route element={<ProtectedRoute />}>
+                <Route path="/room" element={<Room />} />
+                <Route path="/room/:id" element={<Room />} />
                 <Route path="/chats" element={<Chats />} />
                 <Route path="/chat/:id" element={<Chat />} />
                 <Route path="/users" element={<Users />} />
@@ -52,7 +55,8 @@ function App() {
             </Route>
             <Route path="/auth" element={<PageTransition><AuthPage /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
-            <Route index element={<Navigate to="/about" replace />} />
+            {/* Opening the app: logged-in users land in the main room, everyone else on the landing page */}
+            <Route index element={<Navigate to={localStorage.getItem('token') ? '/room' : '/about'} replace />} />
         </Routes>
     </AnimatePresence>
     )

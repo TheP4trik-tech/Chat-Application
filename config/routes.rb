@@ -19,9 +19,15 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :users, only: [ :index, :show, :update, :destroy ]
+      resources :users, only: [ :index, :show, :update, :destroy ] do
+        # PUT (multipart, field "avatar") uploads/replaces, DELETE goes back to initials
+        resource :avatar, only: [ :update, :destroy ]
+      end
       resources :chats, only: [ :index, :show, :create ] do
         resources :messages, only: [ :index, :create ]
+      end
+      resources :rooms, only: [ :index, :show ] do
+        resources :messages, only: [ :index, :create ], controller: "room_messages"
       end
     end
   end

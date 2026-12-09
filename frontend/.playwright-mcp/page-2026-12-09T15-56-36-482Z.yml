@@ -1,0 +1,33 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - link [ref=e7] [cursor=pointer]:
+        - /url: /about
+        - paragraph [ref=e12]: Chattero
+      - generic [ref=e13]:
+        - button "Toggle color scheme" [ref=e14]
+        - link "← About" [ref=e19]:
+          - /url: /about
+  - generic [ref=e22]:
+    - generic [ref=e23]:
+      - heading "Chattero" [level=2] [ref=e29]
+      - tablist [ref=e31]:
+        - tab "Log in" [selected] [ref=e32]
+        - tab "Sign up" [ref=e34]
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - generic [ref=e40]: Email
+          - textbox "Email" [ref=e42]:
+            - /placeholder: you@example.com
+        - generic [ref=e43]:
+          - generic [ref=e44]: Password
+          - generic [ref=e45]:
+            - textbox "Password" [ref=e47]:
+              - /placeholder: ••••••••
+            - button "Toggle password visibility" [ref=e49]
+        - button "Log in" [ref=e55]
+      - paragraph [ref=e58]: Don't have an account? Sign up
+    - paragraph [ref=e59]:
+      - text: Made by
+      - link "TheP4trik-tech" [ref=e60]:
+        - /url: https://github.com/TheP4trik-tech

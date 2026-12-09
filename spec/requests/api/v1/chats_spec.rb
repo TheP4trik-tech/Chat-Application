@@ -31,8 +31,8 @@ RSpec.describe "Api::V1::Chats", type: :request do
 
       other_users = response.parsed_body["chats"].map { |chat| chat["other_user"] }
       expect(other_users).to contain_exactly(
-        { "id" => alice.id, "first_name" => "Alice", "last_name" => alice.last_name },
-        { "id" => bob.id, "first_name" => "Bob", "last_name" => bob.last_name }
+        { "id" => alice.id, "first_name" => "Alice", "last_name" => alice.last_name, "avatar_url" => nil },
+        { "id" => bob.id, "first_name" => "Bob", "last_name" => bob.last_name, "avatar_url" => nil }
       )
     end
 

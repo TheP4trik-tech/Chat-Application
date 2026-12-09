@@ -110,6 +110,17 @@ RSpec.describe "Api::V1::Users", type: :request do
       expect(Message.where(chat_id: chat.id)).to be_empty
     end
 
+    it "also deletes the user's room messages, but keeps other users' ones" do
+      mine = create(:message, chat: nil, room: Room.main, sender: user)
+      theirs = create(:message, chat: nil, room: Room.main, sender: create(:user))
+
+      delete "/api/v1/users/#{user.id}", params: { password: "password123" }, headers: auth_headers_for(user)
+
+      expect(response).to have_http_status(:no_content)
+      expect(Message.exists?(mine.id)).to be(false)
+      expect(Message.exists?(theirs.id)).to be(true)
+    end
+
     it "returns 422 and keeps the account when the password is wrong" do
       delete "/api/v1/users/#{user.id}", params: { password: "wrong-password" }, headers: auth_headers_for(user)
 

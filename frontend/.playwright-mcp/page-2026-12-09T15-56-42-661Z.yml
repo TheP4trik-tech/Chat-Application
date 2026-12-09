@@ -1,0 +1,44 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - link [ref=f1e6] [cursor=pointer]:
+        - /url: /room
+        - paragraph [ref=f1e11]: Chattero
+      - generic [ref=f1e12]:
+        - link [ref=f1e13]:
+          - /url: /room
+          - paragraph [ref=f1e20]: Main room
+        - link [ref=f1e21]:
+          - /url: /chats
+          - paragraph [ref=f1e26]: Chats
+        - link [ref=f1e27]:
+          - /url: /users
+          - paragraph [ref=f1e34]: People
+        - link [ref=f1e35]:
+          - /url: /profile
+          - paragraph [ref=f1e41]: Profile
+        - link [ref=f1e42]:
+          - /url: /settings
+          - paragraph [ref=f1e47]: Settings
+      - generic [ref=f1e48]:
+        - button "Toggle color scheme" [ref=f1e49]
+        - button "Account menu" [ref=f1e54]:
+          - generic [ref=f1e55]: AT
+  - generic [ref=f1e62]:
+    - generic [ref=f1e63]:
+      - generic [ref=f1e70]:
+        - paragraph [ref=f1e71]: Main room
+        - paragraph [ref=f1e72]: Everyone can write here · only logged-in users can read
+      - generic [ref=f1e73]: Public room
+    - generic [ref=f1e87]:
+      - paragraph [ref=f1e93]: Be the first to say hi 👋
+      - paragraph [ref=f1e94]: Everyone who is logged in can read this room.
+    - generic [ref=f1e95]:
+      - generic [ref=f1e96]:
+        - progressbar "Message length" [ref=f1e108]
+        - paragraph [ref=f1e98]: 23 / 1000
+      - generic [ref=f1e100]:
+        - textbox "Message" [active] [ref=f1e103]:
+          - /placeholder: Message everyone...
+          - text: Hi everyone, Alice here
+        - button "Send message" [ref=f1e104]

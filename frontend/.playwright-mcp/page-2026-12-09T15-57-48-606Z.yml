@@ -1,0 +1,39 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - link [ref=f4e6] [cursor=pointer]:
+        - /url: /room
+        - paragraph [ref=f4e11]: Chattero
+      - generic [ref=f4e12]:
+        - button "Toggle color scheme" [ref=f4e13]
+        - button "Account menu" [ref=f4e18]:
+          - generic [ref=f4e19]: AT
+  - navigation [ref=f4e24]:
+    - link [ref=f4e25]:
+      - /url: /room
+      - paragraph [ref=f4e32]: Main room
+    - link [ref=f4e33]:
+      - /url: /chats
+      - paragraph [ref=f4e38]: Chats
+    - link [ref=f4e39]:
+      - /url: /users
+      - paragraph [ref=f4e46]: People
+    - link [ref=f4e47]:
+      - /url: /profile
+      - paragraph [ref=f4e53]: Profile
+    - link [ref=f4e54]:
+      - /url: /settings
+      - paragraph [ref=f4e59]: Settings
+  - generic [ref=f4e62]:
+    - generic [ref=f4e70]:
+      - paragraph [ref=f4e71]: Main room
+      - paragraph [ref=f4e72]: Everyone can write here · only logged-in users can read
+    - generic [ref=f4e81]:
+      - generic [ref=f4e82]:
+        - generic [ref=f4e83]:
+          - progressbar "Message length"
+        - paragraph [ref=f4e84]: 0 / 1000
+      - generic [ref=f4e86]:
+        - textbox "Message" [ref=f4e89]:
+          - /placeholder: Message everyone...
+        - button "Send message" [disabled] [ref=f4e90]

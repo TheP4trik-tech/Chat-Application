@@ -53,6 +53,9 @@ RSpec.configure do |config|
   # transactional specs too. Stub it everywhere; specs about publishing set their own `allow`.
   config.before do
     allow(RabbitmqPublisher).to receive(:new).and_return(instance_double(RabbitmqPublisher, publish: nil))
+    # Same for the per-user inbox queues (User after_create_commit / after_destroy_commit)
+    allow(UserInbox).to receive(:declare)
+    allow(UserInbox).to receive(:delete)
   end
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
