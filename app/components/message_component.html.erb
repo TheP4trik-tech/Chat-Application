@@ -16,4 +16,8 @@
                  data: { controller: "local-time", local_time_format_value: "message", slot: "time" } %>
     <%= helpers.icon "checks", class: "hidden size-[13px] text-teal-6 group-data-mine:block" %>
   </div>
+  <div class="hidden px-1.5 text-[10px] leading-tight text-dimmed has-[time[datetime]]:block">
+    <span class="hidden has-[time[datetime]]:inline">Queued <%= receipt_time(message.queued_at, "queued") %></span><span
+      class="hidden has-[time[datetime]]:inline"> · Delivered <%= receipt_time(delivered_at, "delivered") %></span>
+  </div>
 <% end %>

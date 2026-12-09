@@ -9,11 +9,12 @@ RSpec.describe RabbitmqPublisher do
 
   before { allow(RABBITMQ_CONNECTION).to receive(:create_channel).and_return(channel) }
 
-  it "publishes one persistent copy per routing key, with queued_at, and closes the channel" do
+  it "publishes one persistent copy per routing key and closes the channel" do
     freeze_time do
-      described_class.new(message: { id: 7, content: "hi" }, routing_keys: %w[user.1 user.2]).publish
+      described_class.new(message: { id: 7, content: "hi", queued_at: "2026-12-10T10:00:00.000Z" },
+                          routing_keys: %w[user.1 user.2]).publish
 
-      expected_body = { id: 7, content: "hi", queued_at: Time.current.iso8601(3) }.to_json
+      expected_body = { id: 7, content: "hi", queued_at: "2026-12-10T10:00:00.000Z" }.to_json
       %w[user.1 user.2].each do |key|
         expect(exchange).to have_received(:publish)
           .with(expected_body, routing_key: key, persistent: true, content_type: "application/json")

@@ -22,6 +22,29 @@ RSpec.describe "Api::V1::Messages", type: :request do
       expect(ids).to eq([ older.id, newer.id ])
     end
 
+    it "returns queued_at and only the current user's own delivery time" do
+      message = create(:message, chat: chat, sender: chat.recipient)
+      queued_at = 3.minutes.ago.floor(3)
+      delivered_at = 1.minute.ago.floor(3)
+      message.update_column(:queued_at, queued_at)
+      MessageReceipt.record(message_id: message.id, user_id: user.id, delivered_at: delivered_at)
+      MessageReceipt.record(message_id: message.id, user_id: chat.recipient_id, delivered_at: Time.current)
+
+      get "/api/v1/chats/#{chat.id}/messages", headers: auth_headers_for(user)
+
+      json = response.parsed_body["messages"].sole
+      expect(Time.iso8601(json["queued_at"])).to eq(queued_at)
+      expect(Time.iso8601(json["delivered_at"])).to eq(delivered_at)
+    end
+
+    it "returns null times for a message never queued or delivered" do
+      create(:message, chat: chat, sender: user).update_column(:queued_at, nil) # publishing failed
+
+      get "/api/v1/chats/#{chat.id}/messages", headers: auth_headers_for(user)
+
+      expect(response.parsed_body["messages"].sole).to include("queued_at" => nil, "delivered_at" => nil)
+    end
+
     it "returns only this chat's messages" do
       mine = create(:message, chat: chat, sender: user)
       other_chat = create(:chat, sender: user)

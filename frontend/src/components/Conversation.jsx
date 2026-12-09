@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ActionIcon, Badge, Box, Center, Group, Progress, ScrollArea, Skeleton, Stack, Text, Textarea } from "@mantine/core";
 import { IconChecks, IconSend2 } from "@tabler/icons-react";
-import { formatDayLabel, formatFullDate, formatMessageTime, isSameDay } from "../utils/time.js";
+import { formatDayLabel, formatFullDate, formatMessageTime, formatReceiptTime, isSameDay } from "../utils/time.js";
 import { glassSurface } from "../theme.js";
 import UserAvatar from "./UserAvatar.jsx";
 
@@ -74,7 +74,27 @@ function MessageBubble({ message, isMine, grouped, animate, showSender }) {
                 </Text>
                 {isMine && <IconChecks size={13} color="var(--mantine-color-teal-6)" />}
             </Group>
+            <ReceiptTimes message={message} />
         </motion.div>
+    )
+}
+
+// When the message entered RabbitMQ and when your inbox delivered it to you (your own
+// receipt only), in your timezone. Missing for messages from before this existed.
+function ReceiptTimes({ message }) {
+    const parts = [
+        message.queued_at && ['Queued', message.queued_at],
+        message.delivered_at && ['Delivered', message.delivered_at],
+    ].filter(Boolean)
+    if (parts.length === 0) return null
+    return (
+        <Text size="10px" c="dimmed" px={6} lh={1.25}>
+            {parts.map(([label, time], index) => (
+                <span key={label} title={formatFullDate(time)}>
+                    {index > 0 && ' · '}{label} {formatReceiptTime(time)}
+                </span>
+            ))}
+        </Text>
     )
 }
 

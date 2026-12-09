@@ -18,6 +18,17 @@ RSpec.describe "Web rooms", type: :request do
     expect(response.body).to include("Hello everyone", "Bob Builder")
   end
 
+  it "shows the reader's own delivery time, not anyone else's" do
+    message = create(:message, room: Room.main, chat: nil, sender: other)
+    MessageReceipt.record(message_id: message.id, user_id: user.id, delivered_at: Time.utc(2026, 12, 10, 14, 5, 9))
+    MessageReceipt.record(message_id: message.id, user_id: other.id, delivered_at: Time.utc(2026, 12, 10, 9, 0, 0))
+    web_login(user)
+
+    get "/room"
+    delivered = Nokogiri::HTML(response.body).css("#message_#{message.id} time[data-slot=delivered]")
+    expect(delivered.map { |time| time["datetime"] }).to eq([ "2026-12-10T14:05:09.000Z" ])
+  end
+
   it "escapes message content (no HTML from other users)" do
     create(:message, room: Room.main, chat: nil, sender: other, content: "<script>alert(1)</script>")
     web_login(user)

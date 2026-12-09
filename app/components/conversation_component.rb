@@ -7,6 +7,8 @@ class ConversationComponent < ViewComponent::Base
 
   def initialize(messages:, current_user:, form_url:, placeholder:, show_senders: false, room_id: nil, chat_id: nil)
     @messages = messages
+    # The reader's own delivery times (MessageReceipt), one query for the whole list
+    @delivered_at = MessageReceipt.delivered_at_by_message_id(current_user, messages)
     @current_user = current_user
     @form_url = form_url
     @placeholder = placeholder

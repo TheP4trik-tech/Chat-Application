@@ -32,7 +32,24 @@ function stop() {
 // Logged-in pages carry the meta tag; the login page (after logout) doesn't
 document.addEventListener("turbo:load", () => (currentUserId() ? start() : stop()))
 
+// Recent live messages by id: if the inbox copy of your own message arrives before the Turbo
+// Stream answer to sending it, Turbo replaces the live copy and drops its delivered time
+const recent = new Map()
+
+document.addEventListener("turbo:before-stream-render", (event) => {
+  const render = event.detail.render
+  event.detail.render = async (stream) => {
+    await render(stream)
+    recent.forEach((message, id) => {
+      const node = document.getElementById(`message_${id}`)
+      if (node) fillReceipt(node, message)
+    })
+  }
+})
+
 function received(message) {
+  recent.set(message.id, message)
+  if (recent.size > 50) recent.delete(recent.keys().next().value)
   const me = currentUserId()
   if (message.backlog && message.sender_id !== me) noteBacklog(message)
 
@@ -40,8 +57,11 @@ function received(message) {
   if (!list) return
   const here = (message.room_id && String(message.room_id) === list.dataset.roomId) ||
                (message.chat_id && String(message.chat_id) === list.dataset.chatId)
-  // Already on the page: rendered from the database, or your own message after sending
-  if (!here || document.getElementById(`message_${message.id}`)) return
+  if (!here) return
+  // Already on the page (rendered from the database, or your own message after sending):
+  // only add the times it didn't have yet
+  const existing = document.getElementById(`message_${message.id}`)
+  if (existing) return fillReceipt(existing, message)
 
   list.append(buildMessage(message, me, JSON.parse(list.dataset.avatarGradients)))
 }
@@ -58,8 +78,18 @@ function buildMessage(message, me, gradients) {
   fill(node, "content", message.content)
   fill(node, "sender-name", `${sender.first_name ?? ""} ${sender.last_name ?? ""}`.trim())
   node.querySelector("[data-slot=time]").setAttribute("datetime", message.created_at) // local-time formats it
+  fillReceipt(node, message)
   fillAvatar(node.querySelector("[data-slot=avatar]"), sender, gradients)
   return node
+}
+
+// "Queued … · Delivered …": a part shows once its <time> has a datetime (MessageComponent)
+function fillReceipt(node, message) {
+  for (const slot of ["queued", "delivered"]) {
+    const time = node.querySelector(`[data-slot=${slot}]`)
+    const value = message[`${slot}_at`]
+    if (time && value && !time.hasAttribute("datetime")) time.setAttribute("datetime", value)
+  }
 }
 
 function fill(node, slot, text) {

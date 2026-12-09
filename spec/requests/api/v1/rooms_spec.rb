@@ -55,6 +55,20 @@ RSpec.describe "Api::V1::Rooms", type: :request do
       expect(messages.first["sender"]).to eq("id" => author.id, "first_name" => "Ada", "last_name" => "Lovelace", "avatar_url" => nil)
     end
 
+    it "returns each message's queued_at and the reader's own delivery time only" do
+      author = create(:user)
+      message = create(:message, chat: nil, room: room, sender: author)
+      delivered_at = 1.minute.ago.floor(3)
+      MessageReceipt.record(message_id: message.id, user_id: author.id, delivered_at: 2.minutes.ago)
+      MessageReceipt.record(message_id: message.id, user_id: user.id, delivered_at: delivered_at)
+
+      get "/api/v1/rooms/#{room.id}/messages", headers: auth_headers_for(user)
+
+      json = response.parsed_body["messages"].sole
+      expect(json).to have_key("queued_at")
+      expect(Time.iso8601(json["delivered_at"])).to eq(delivered_at)
+    end
+
     it "returns 404 for a missing room" do
       get "/api/v1/rooms/0/messages", headers: auth_headers_for(user)
       expect(response).to have_http_status(:not_found)

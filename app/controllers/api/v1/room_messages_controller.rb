@@ -6,7 +6,9 @@ module Api
       def index
         # A room has many senders, so each message carries its sender's name (one extra query, not N)
         messages = @room.messages.includes(sender: { avatar_attachment: :blob }).order(:created_at, :id)
-        render json: { messages: messages.map { |message| message_json(message) } }
+        # Delivery times are per reader: only the current user's own receipts
+        delivered = MessageReceipt.delivered_at_by_message_id(current_user, messages)
+        render json: { messages: messages.map { |message| message_json(message, delivered[message.id]) } }
       end
 
       def create
@@ -26,14 +28,16 @@ module Api
         render json: { errors: [ "Room not found" ] }, status: :not_found unless @room
       end
 
-      def message_json(message)
+      def message_json(message, delivered_at = nil)
         {
           id: message.id,
           room_id: message.room_id,
           sender_id: message.sender_id,
           sender: message.sender.public_attributes,
           content: message.content,
-          created_at: message.created_at
+          created_at: message.created_at,
+          queued_at: message.queued_at,
+          delivered_at: delivered_at
         }
       end
     end

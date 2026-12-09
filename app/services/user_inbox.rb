@@ -71,8 +71,11 @@ class UserInbox
   def deliver(delivery_tag, body)
     payload = JSON.parse(body)
     payload["backlog"] = backlog?(payload["queued_at"])
+    delivered_at = Time.current
+    payload["delivered_at"] = delivered_at.iso8601(3)
     Rails.application.executor.wrap do
       ActionCable.server.broadcast(self.class.stream_name(@user_id), payload)
+      record_delivery(payload["id"], delivered_at)
     end
     # Only now is it "picked up": acking removes it from this user's queue
     @channel.ack(delivery_tag)
@@ -80,6 +83,14 @@ class UserInbox
     Rails.logger.error "Inbox delivery failed for user #{@user_id}: #{e.class}: #{e.message}"
     # Not requeued: a message that always fails would loop forever. It's still in Postgres.
     @channel.reject(delivery_tag, false) if @channel&.open?
+  end
+
+  # The browser already has the message, so a failed receipt (e.g. the message was deleted
+  # meanwhile) is only logged: the message is still acked, never redelivered
+  def record_delivery(message_id, delivered_at)
+    MessageReceipt.record(message_id: message_id, user_id: @user_id, delivered_at: delivered_at)
+  rescue StandardError => e
+    Rails.logger.error "Could not store delivery of message #{message_id} to user #{@user_id}: #{e.class}: #{e.message}"
   end
 
   # Queued before this consumer started = it waited in the queue while the user was offline

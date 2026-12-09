@@ -7,6 +7,7 @@ import { useInboxMessages } from "../action_cable/inbox.js";
 import { getCurrentUser } from "../utils/currentUser.js";
 import { glassSurface } from "../theme.js";
 import { MessageComposer, MessageList } from "../components/Conversation.jsx";
+import { withReceipt } from "../utils/messages.js";
 
 function RoomHeader({ room }) {
     return (
@@ -64,8 +65,12 @@ function RoomView({ id }) {
     const currentUserId = getCurrentUser()?.id
 
     // Your own message arrives twice (POST response + WebSocket echo); keep one
+    // A message already shown (loaded from history, or your own after sending) only takes
+    // the queued/delivered times it didn't have yet from the inbox copy
     const addMessage = (message) =>
-        setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
+        setMessages(prev => prev.some(existing => existing.id === message.id)
+            ? prev.map(existing => existing.id === message.id ? withReceipt(existing, message) : existing)
+            : [...prev, message])
 
     // "main" is only an alias: first resolve it to the real room, then load its messages
     useEffect(() => {

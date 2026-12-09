@@ -7,7 +7,9 @@ module Api
         return render json: { errors: [ "Chat not found" ] }, status: :not_found unless @chat
 
         messages = @chat.messages.order(:created_at)
-        render json: { messages: messages.map { |message| message_json(message) } }
+        # Delivery times are per reader: only the current user's own receipts
+        delivered = MessageReceipt.delivered_at_by_message_id(current_user, messages)
+        render json: { messages: messages.map { |message| message_json(message, delivered[message.id]) } }
       end
 
       def create
@@ -29,8 +31,9 @@ module Api
         @chat = chat if chat&.users&.include?(current_user)
       end
 
-      def message_json(message)
-        { id: message.id, chat_id: message.chat_id, sender_id: message.sender_id, content: message.content, created_at: message.created_at }
+      def message_json(message, delivered_at = nil)
+        { id: message.id, chat_id: message.chat_id, sender_id: message.sender_id, content: message.content,
+          created_at: message.created_at, queued_at: message.queued_at, delivered_at: delivered_at }
       end
     end
   end

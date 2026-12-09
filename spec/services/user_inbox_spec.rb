@@ -70,6 +70,36 @@ RSpec.describe UserInbox do
       expect(channel).to have_received(:ack).with(9)
     end
 
+    it "adds delivered_at to the broadcast and stores it as the user's receipt" do
+      user = create(:user)
+      message = create(:message, chat: nil, room: Room.main)
+      inbox = described_class.new(user.id, connection: connection)
+      handler = nil
+      allow(queue).to receive(:subscribe) { |**_opts, &block| handler = block; consumer }
+      inbox.start
+
+      freeze_time do
+        deliver(handler, { "id" => message.id, "queued_at" => 1.second.ago.iso8601(3) })
+
+        expect(ActionCable.server).to have_received(:broadcast)
+          .with("inbox_#{user.id}", hash_including("delivered_at" => Time.current.iso8601(3)))
+        expect(MessageReceipt.find_by(message: message, user: user).delivered_at).to eq(Time.current.floor(6))
+      end
+    end
+
+    it "still acks a delivered message when its receipt can't be stored" do
+      allow(Rails.logger).to receive(:error)
+      handler = start_and_capture_handler
+
+      # user 42 and message 0 don't exist: the receipt insert fails on the foreign keys
+      deliver(handler, { "id" => 0, "queued_at" => 1.second.ago.iso8601(3) })
+
+      expect(ActionCable.server).to have_received(:broadcast)
+      expect(channel).to have_received(:ack).with(9)
+      expect(channel).not_to have_received(:reject)
+      expect(Rails.logger).to have_received(:error).with(/delivery of message 0 to user 42/)
+    end
+
     it "marks messages queued before the consumer started as backlog (waited while offline)" do
       handler = start_and_capture_handler
 

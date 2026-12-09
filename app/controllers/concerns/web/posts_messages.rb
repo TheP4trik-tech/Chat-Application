@@ -12,6 +12,7 @@ module Web
         format.turbo_stream do
           if saved
             render turbo_stream: [
+              # no delivered_at yet: inbox.js fills it in when the inbox copy arrives
               turbo_stream.append("messages", MessageComponent.new(message: message, current_user: current_user)),
               turbo_stream.update("composer-errors", "")
             ]

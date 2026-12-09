@@ -115,6 +115,30 @@ RSpec.describe Message, type: :model do
       )
     end
 
+    it "sends queued_at with the payload and stores it once published" do
+      publisher = instance_double(RabbitmqPublisher, publish: nil)
+      allow(RabbitmqPublisher).to receive(:new).and_return(publisher)
+
+      freeze_time do
+        message = create(:message, chat: chat, sender: sender)
+
+        expect(RabbitmqPublisher).to have_received(:new)
+          .with(message: hash_including(queued_at: Time.current.iso8601(3)), routing_keys: anything)
+        expect(message.reload.queued_at).to eq(Time.current.floor(3))
+      end
+    end
+
+    it "leaves queued_at empty when publishing fails (it never entered RabbitMQ)" do
+      publisher = instance_double(RabbitmqPublisher)
+      allow(publisher).to receive(:publish).and_raise(StandardError, "RabbitMQ is down")
+      allow(RabbitmqPublisher).to receive(:new).and_return(publisher)
+      allow(Rails.logger).to receive(:error)
+
+      message = create(:message, chat: chat, sender: sender)
+
+      expect(message.reload.queued_at).to be_nil
+    end
+
     it "does not publish when the transaction rolls back" do
       allow(RabbitmqPublisher).to receive(:new)
       ActiveRecord::Base.transaction(requires_new: true) do

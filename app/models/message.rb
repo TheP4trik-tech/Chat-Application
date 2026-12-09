@@ -24,7 +24,10 @@ class Message < ApplicationRecord
     errors.add(:sender, "can't send messages in this chat")
   end
 
+  # queued_at = when it entered RabbitMQ: sent with the payload (the consumer uses it to spot
+  # backlog) and stored once publishing worked, so reloaded history can show it too
   def forward_message_to_rabbitmq
+    now = Time.current.floor(3) # same precision as the payload
     RabbitmqPublisher.new(message:
                             {
                               chat_id: chat_id,
@@ -33,10 +36,12 @@ class Message < ApplicationRecord
                               sender: sender.public_attributes,
                               content: content,
                               created_at: created_at,
+                              queued_at: now.iso8601(3),
                               id: id
                             },
                           routing_keys: inbox_routing_keys
     ).publish
+    update_column(:queued_at, now)
   rescue StandardError => e
     Rails.logger.error "Error forwarding message to RabbitMQ: #{e.message}, id: #{id}, #{e.class}"
   end

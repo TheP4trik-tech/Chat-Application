@@ -29,11 +29,29 @@ RSpec.describe MessageComponent, type: :component do
     expect(node.css("[data-slot=content] b")).to be_empty
   end
 
+  it "shows when the message was queued and delivered (formatted in the browser)" do
+    message.update_column(:queued_at, Time.utc(2026, 12, 10, 14, 2, 5))
+    node = render_inline(described_class.new(message: message, current_user: ann,
+                                             delivered_at: Time.utc(2026, 12, 10, 14, 5, 9)))
+
+    expect(node.at_css("time[data-slot=queued]")["datetime"]).to eq("2026-12-10T14:02:05.000Z")
+    expect(node.at_css("time[data-slot=delivered]")["datetime"]).to eq("2026-12-10T14:05:09.000Z")
+    expect(node.at_css("time[data-slot=delivered]")["data-local-time-format-value"]).to eq("receipt")
+  end
+
+  it "leaves the times without datetime (hidden) when there are none" do
+    message.update_column(:queued_at, nil) # publishing failed, or it predates queued_at
+    node = render_inline(described_class.new(message: message, current_user: ann))
+
+    expect(node.at_css("time[data-slot=queued]")["datetime"]).to be_nil
+    expect(node.at_css("time[data-slot=delivered]")["datetime"]).to be_nil
+  end
+
   it "renders a blank copy for the live <template>" do
     node = render_inline(described_class.blank).at_css("[data-message]")
 
     expect(node["id"]).to be_nil
     expect(node["data-mine"]).to be_nil
-    %w[avatar sender-name content time].each { |slot| expect(node.at_css("[data-slot=#{slot}]")).to be_present }
+    %w[avatar sender-name content time queued delivered].each { |slot| expect(node.at_css("[data-slot=#{slot}]")).to be_present }
   end
 end

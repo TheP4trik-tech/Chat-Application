@@ -7,7 +7,7 @@
     <div id="messages" class="wallpaper flex-1 overflow-y-auto px-3 py-4 sm:px-5 [&:not(:has([data-message]))>.empty]:block" <%= tag.attributes(data: list_data) %>>
       <div class="empty hidden"><%= empty_state %></div>
       <% @messages.each do |message| %>
-        <%= render MessageComponent.new(message: message, current_user: @current_user) %>
+        <%= render MessageComponent.new(message: message, current_user: @current_user, delivered_at: @delivered_at[message.id]) %>
       <% end %>
     </div>
 

@@ -9,6 +9,7 @@ import { formatDate } from "../utils/time.js";
 import { glassSurface } from "../theme.js";
 import UserAvatar from "../components/UserAvatar.jsx";
 import { MessageComposer, MessageList } from "../components/Conversation.jsx";
+import { withReceipt } from "../utils/messages.js";
 
 function ChatHeader({ chat }) {
     const otherUser = chat?.other_user
@@ -75,8 +76,12 @@ function ChatRoom({ id }) {
 
     // Adds a message unless we already have it. Your own message arrives twice:
     // once from the POST response and once back over the WebSocket.
+    // A message already shown (loaded from history, or your own after sending) only takes
+    // the queued/delivered times it didn't have yet from the inbox copy
     const addMessage = (message) =>
-        setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
+        setMessages(prev => prev.some(existing => existing.id === message.id)
+            ? prev.map(existing => existing.id === message.id ? withReceipt(existing, message) : existing)
+            : [...prev, message])
 
     useEffect(() => {
         apiFetch(`/api/v1/chats/${id}`)

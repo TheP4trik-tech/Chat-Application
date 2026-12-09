@@ -9,8 +9,7 @@ class RabbitmqPublisher
   def publish
     channel = RABBITMQ_CONNECTION.create_channel
     exchange = channel.topic(UserInbox::EXCHANGE, durable: true)
-    # queued_at: when it entered RabbitMQ (ms precision; tells the consumer what is backlog)
-    body = @message.merge(queued_at: Time.current.iso8601(3)).to_json
+    body = @message.to_json
     @routing_keys.each do |routing_key|
       # persistent: survives a broker restart while it waits for an offline user
       exchange.publish(body, routing_key: routing_key, persistent: true, content_type: "application/json")

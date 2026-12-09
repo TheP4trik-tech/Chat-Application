@@ -14,6 +14,13 @@ export function formatMessageTime(dateString) {
     return `${date.getDate()}.${date.getMonth() + 1}`
 }
 
+// "Queued" / "Delivered" under a bubble: "14:02:05" today, "28.10 14:02:05" older
+export function formatReceiptTime(dateString) {
+    const date = new Date(dateString)
+    const time = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+    return daysAgo(date) === 0 ? time : `${date.getDate()}.${date.getMonth() + 1} ${time}`
+}
+
 // Full date + time, used as a hover tooltip
 export function formatFullDate(dateString) {
     const date = new Date(dateString)
