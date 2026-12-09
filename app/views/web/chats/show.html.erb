@@ -1,15 +1,25 @@
 <% content_for :title, user_name(@other_user) %>
-<section class="conversation glass">
-  <header class="conversation-header">
-    <div class="row">
-      <%= link_to "←", chats_path, class: "btn btn-ghost", title: "All chats" %>
-      <%= user_avatar(@other_user, size: 40) %>
-      <div>
-        <span class="eyebrow">Private chat</span>
-        <h1><%= user_name(@other_user) %></h1>
+<%= render ConversationComponent.new(messages: @messages, current_user: current_user, chat_id: @chat.id,
+                                     form_url: chat_messages_path(@chat), placeholder: "Message #{@other_user.first_name}...") do |conversation| %>
+  <% conversation.with_header do %>
+    <div class="flex min-w-0 items-center gap-3">
+      <%= link_to chats_path, "aria-label": "Back to chats",
+                  class: "grid size-[34px] shrink-0 place-items-center rounded-full text-gray-9 hover:bg-hover dark:text-dark-0" do %>
+        <%= icon "arrow-left", class: "size-5" %>
+      <% end %>
+      <%= render AvatarComponent.new(user: @other_user, size: 44) %>
+      <div class="min-w-0">
+        <p class="truncate font-bold"><%= user_name(@other_user) %></p>
+        <p class="truncate text-xs text-dimmed">Chatting since <%= local_time(@chat.created_at, format: "date") %></p>
       </div>
     </div>
-  </header>
-  <%= render "web/shared/conversation", messages: @messages, show_sender: false, chat_id: @chat.id,
-             form_url: chat_messages_path(@chat) %>
-</section>
+    <%= render BadgeComponent.new(color: :teal, icon: "lock", icon_variant: "filled", class: "max-sm:hidden") do %>Just the two of you<% end %>
+  <% end %>
+  <% conversation.with_empty_state do %>
+    <div class="flex flex-col items-center gap-2.5 py-[60px] text-center">
+      <%= render AvatarComponent.new(user: @other_user, size: 72) %>
+      <p class="mt-2.5 text-lg font-bold">Say hi to <%= @other_user.first_name %> 👋</p>
+      <p class="max-w-[300px] text-sm text-dimmed">This is the very beginning of your conversation. Only the two of you can see it.</p>
+    </div>
+  <% end %>
+<% end %>

@@ -1,27 +1,50 @@
 <% content_for :title, "Chats" %>
-<header class="page-header">
-  <span class="eyebrow">Messages</span>
-  <h1>Your <span class="highlight">chats</span></h1>
-  <p class="muted">Private conversations. Start a new one from <%= link_to "People", people_path %>.</p>
-</header>
+<div class="mx-auto max-w-[960px] animate-page-in px-4 pt-6 pb-12 sm:pt-10" data-controller="filter">
+  <%= render PageHeaderComponent.new(eyebrow: "Inbox", title: "Your", highlight: "chats",
+                                     description: "Pick up where you left off. New messages show up here live.") do |header| %>
+    <% header.with_right do %>
+      <%= render ButtonComponent.new(href: people_path, icon: "message-circle-plus") do %>New chat<% end %>
+    <% end %>
+  <% end %>
 
-<% if @chats.empty? %>
-  <div class="glass card muted">No chats yet.</div>
-<% else %>
-  <div class="list glass">
+  <label class="input-base glass mb-4 flex h-[42px] items-center gap-3 rounded-xl px-3.5">
+    <%= icon "search", class: "size-4 text-dimmed" %>
+    <input type="search" placeholder="Search chats..." aria-label="Search chats" data-filter-target="input" data-action="filter#apply"
+           class="h-full w-full bg-transparent outline-none">
+  </label>
+
+  <div class="glass rounded-lg border border-default-border p-2.5">
     <% @chats.each do |chat| %>
       <% other = chat.users.find { |user| user != current_user } %>
       <% last = @last_messages[chat.id] %>
-      <%= link_to chat_path(chat), class: "list-item" do %>
-        <%= user_avatar(other, size: 44) %>
-        <div class="grow">
-          <div class="list-title"><%= user_name(other) %></div>
-          <div class="muted truncate">
-            <% if last %><%= "You: " if last.sender_id == current_user.id %><%= last.content %><% else %>No messages yet<% end %>
+      <%= link_to chat_path(chat), data: { filter_target: "item", filter_text: user_name(other).downcase },
+                  class: "flex items-center gap-4 rounded-md px-4 py-3 text-inherit no-underline transition hover:bg-[light-dark(rgb(18_184_134/0.07),rgb(255_255_255/0.05))] active:scale-[0.995]" do %>
+        <%= render AvatarComponent.new(user: other, size: 52) %>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2.5">
+            <p class="truncate font-bold"><%= user_name(other) %></p>
+            <%= local_time(last&.created_at || chat.created_at, format: "chat", class: "shrink-0 text-xs text-dimmed") %>
           </div>
+          <% if last %>
+            <p class="truncate text-sm text-dimmed">
+              <% if last.sender_id == current_user.id %><span class="font-semibold text-teal-6">You: </span><% end %><%= last.content %>
+            </p>
+          <% else %>
+            <p class="truncate text-sm text-dimmed italic">No messages yet. Say hi!</p>
+          <% end %>
         </div>
-        <% if last %><span class="muted small"><%= local_time(last.created_at, format: "short") %></span><% end %>
       <% end %>
     <% end %>
+
+    <div class="flex flex-col items-center gap-2.5 py-12 text-center <%= "hidden" if @chats.any? %>" data-filter-target="empty">
+      <span class="grid size-14 place-items-center rounded-full bg-teal-light text-teal-light-color"><%= icon "messages", class: "size-7" %></span>
+      <% if @chats.empty? %>
+        <p class="mt-2.5 font-semibold">No chats yet</p>
+        <p class="text-sm text-dimmed">Find someone and send the first message.</p>
+        <%= render ButtonComponent.new(href: people_path, variant: :light, class: "mt-2.5") do %>Find people<% end %>
+      <% else %>
+        <p class="mt-2.5 font-semibold">No chats match your search</p>
+      <% end %>
+    </div>
   </div>
-<% end %>
+</div>

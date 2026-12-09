@@ -1,21 +1,53 @@
 <% content_for :title, "People" %>
-<header class="page-header">
-  <span class="eyebrow">Community</span>
-  <h1>Find <span class="highlight">people</span></h1>
-  <p class="muted">Everyone with an account. Open a private chat with anyone.</p>
-</header>
-
-<div class="grid">
-  <% @people.each do |person| %>
-    <div class="glass card person">
-      <%= user_avatar(person, size: 56) %>
-      <div class="list-title"><%= user_name(person) %></div>
-      <% if (chat = @chat_by_user_id[person.id]) %>
-        <%= link_to "Open chat", chat_path(chat), class: "btn btn-ghost" %>
-      <% else %>
-        <%= button_to "Start chat", chats_path, params: { recipient_id: person.id }, class: "btn btn-primary" %>
-      <% end %>
-    </div>
+<div class="mx-auto max-w-[1140px] animate-page-in px-4 pt-6 pb-12 sm:pt-10" data-controller="filter">
+  <%= render PageHeaderComponent.new(eyebrow: "People", title: "Find someone to", highlight: "talk to",
+                                     description: "Everyone on Chattero. Start a conversation, or jump back into one you already have.") do |header| %>
+    <% header.with_right do %>
+      <%= render BadgeComponent.new(color: :blue, size: :lg, icon: "users") do %><%= pluralize(@people.size, "person", plural: "people") %><% end %>
+    <% end %>
   <% end %>
-  <% if @people.empty? %><div class="glass card muted">Nobody else here yet.</div><% end %>
+
+  <label class="input-base glass mb-8 flex h-[42px] w-full items-center gap-3 rounded-xl px-3.5 sm:w-[360px]">
+    <%= icon "search", class: "size-4 text-dimmed" %>
+    <input type="search" placeholder="Search by name..." aria-label="Search by name" data-filter-target="input" data-action="filter#apply"
+           class="h-full w-full bg-transparent outline-none">
+  </label>
+
+  <div class="grid grid-cols-1 gap-5 xs:grid-cols-2 md:grid-cols-3">
+    <% @people.each_with_index do |person, index| %>
+      <% chat = @chat_by_user_id[person.id] %>
+      <div class="glass animate-page-in overflow-hidden rounded-lg border border-default-border transition-transform duration-200 hover:-translate-y-1.5"
+           style="animation-delay: <%= [ index, 8 ].min * 40 %>ms; animation-fill-mode: backwards"
+           data-filter-target="item" data-filter-text="<%= user_name(person).downcase %>">
+        <%# Banner in this person's own gradient, with soft "bubble" shapes %>
+        <div class="relative h-[72px] overflow-hidden" style="background-image: <%= AvatarComponent.gradient_css(person.id, 120) %>">
+          <span class="absolute -top-5 right-6 size-[70px] rounded-full bg-white/14"></span>
+          <span class="absolute -right-2.5 -bottom-[26px] size-[90px] rounded-full bg-white/10"></span>
+          <% if chat %>
+            <%= render BadgeComponent.new(color: :white, size: :sm, icon: "message-circle", class: "absolute top-2.5 right-2.5") do %>In your chats<% end %>
+          <% end %>
+        </div>
+
+        <div class="relative -mt-8 flex flex-col gap-1 px-5 pb-5">
+          <%= render AvatarComponent.new(user: person, size: 64, ring: true) %>
+          <p class="mt-2.5 truncate text-lg font-bold"><%= user_name(person) %></p>
+          <p class="flex items-center gap-1.5 text-sm text-dimmed">
+            <%= icon "calendar", class: "size-3.5" %> <span>Joined <%= local_time(person.created_at, format: "date") %></span>
+          </p>
+          <div class="mt-4">
+            <% if chat %>
+              <%= render ButtonComponent.new(href: chat_path(chat), variant: :light, icon: "message-circle", full_width: true) do %>Open chat<% end %>
+            <% else %>
+              <%= render ButtonComponent.new(href: chats_path, method: :post, params: { recipient_id: person.id }, icon: "send-2", full_width: true) do %>Say hi to <%= person.first_name %><% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-center gap-2.5 py-[60px] text-center <%= "hidden" if @people.any? %>" data-filter-target="empty">
+    <span class="grid size-14 place-items-center rounded-full bg-teal-light text-teal-light-color"><%= icon "users", class: "size-7" %></span>
+    <p class="mt-2.5 font-semibold"><%= @people.empty? ? "Nobody else is here yet" : "Nobody matches that name" %></p>
+  </div>
 </div>

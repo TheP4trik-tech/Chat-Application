@@ -1,0 +1,14 @@
+<div role="status" data-controller="notice"
+     class="pointer-events-auto flex animate-toast-in items-center gap-4 rounded-lg border border-paper-border bg-body py-2.5 pr-2.5 pl-3.5 shadow-lg dark:border-dark-4">
+  <span class="grid size-7 shrink-0 place-items-center rounded-full text-white <%= COLORS.fetch(@color) %>">
+    <%= helpers.icon @icon, class: "size-4" %>
+  </span>
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-medium" data-slot="title"><%= @title %></p>
+    <p class="text-sm text-dimmed empty:hidden" data-slot="message"><%= @message %></p>
+  </div>
+  <button type="button" aria-label="Close" data-action="notice#close"
+          class="grid size-7 shrink-0 place-items-center rounded-md text-gray-7 hover:bg-hover dark:text-dark-1">
+    <%= helpers.icon "x", class: "size-4" %>
+  </button>
+</div>

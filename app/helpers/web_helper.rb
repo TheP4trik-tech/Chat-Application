@@ -1,34 +1,32 @@
+# Small view helpers for the ERB desktop frontend. The building blocks themselves (avatar,
+# badge, message, …) are ViewComponents in app/components; icons come from rails_icons (`icon`).
 module WebHelper
-  AVATAR_GRADIENTS = [
-    %w[#14b8a6 #0ea5e9], %w[#0ea5e9 #6366f1], %w[#8b5cf6 #d946ef], %w[#10b981 #14b8a6], %w[#3b82f6 #8b5cf6]
-  ].freeze
-
-  # Photo if uploaded, otherwise initials on a gradient picked from the id (like the React UserAvatar)
-  def user_avatar(user, size: 36)
-    style = "width:#{size}px;height:#{size}px;font-size:#{(size * 0.4).round}px"
-    if user.avatar_url
-      image_tag user.avatar_url, alt: user_name(user), class: "avatar", style: style
-    else
-      from, to = AVATAR_GRADIENTS[user.id % AVATAR_GRADIENTS.size]
-      tag.span initials(user), class: "avatar", title: user_name(user),
-                               style: "#{style};background:linear-gradient(135deg,#{from},#{to})"
-    end
-  end
-
-  def initials(user)
-    "#{user.first_name.to_s.first}#{user.last_name.to_s.first}".upcase
-  end
-
   def user_name(user)
     "#{user.first_name} #{user.last_name}"
   end
 
-  # Rendered in the browser's own timezone by app/javascript/local_time.js
-  def local_time(time, format: "time")
-    tag.time time.strftime("%H:%M"), datetime: time.iso8601, data: { local_time: format }
+  # <time> shown in the browser's own timezone by local_time_controller.js.
+  # Formats (same rules as frontend/src/utils/time.js): message, chat, date
+  def local_time(time, format:, **html)
+    tag.time time.strftime("%H:%M"), datetime: time.iso8601, **html,
+                                     data: { controller: "local-time", local_time_format_value: format }
   end
 
-  def nav_link(label, path, active)
-    link_to label, path, class: [ "nav-link", ("active" if active) ]
+  # Which navbar tab is active
+  def nav_section
+    case controller_name
+    when "rooms" then :room
+    when "chats" then :chats
+    when "people" then :people
+    end
+  end
+
+  # Mantine TextInput (size sm): label 14px semibold, 36px field with 8px corners
+  def field_label_classes
+    "mb-0.5 block text-sm font-semibold"
+  end
+
+  def field_input_classes
+    "input-base h-9 w-full rounded-md px-3 text-sm"
   end
 end

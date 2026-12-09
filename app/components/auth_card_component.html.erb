@@ -1,0 +1,46 @@
+<%# AuroraBackground.jsx: three slowly drifting blobs %>
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+  <div class="absolute -top-[10%] -left-[10%] size-[500px] animate-aurora-1 rounded-full bg-[radial-gradient(circle,rgb(18_184_134/0.55),transparent_70%)] blur-[40px] motion-reduce:animate-none"></div>
+  <div class="absolute top-[20%] -right-[10%] size-[440px] animate-aurora-2 rounded-full bg-[radial-gradient(circle,rgb(76_110_245/0.5),transparent_70%)] blur-[40px] motion-reduce:animate-none"></div>
+  <div class="absolute -bottom-[15%] left-[30%] size-[480px] animate-aurora-3 rounded-full bg-[radial-gradient(circle,rgb(190_100_245/0.35),transparent_70%)] blur-[50px] motion-reduce:animate-none"></div>
+</div>
+
+<header class="sticky top-0 z-[100] border-b border-default-border bg-[light-dark(rgb(255_255_255/0.6),rgb(20_20_25/0.6))] px-4 py-5 backdrop-blur-[8px] sm:px-8">
+  <div class="flex items-center justify-between">
+    <%= render BrandComponent.new(size: :public) %>
+    <button type="button" aria-label="Toggle color scheme" data-controller="theme" data-action="theme#toggle"
+            class="grid size-[34px] place-items-center rounded-full bg-teal-light text-teal-light-color hover:bg-teal-light-hover">
+      <%= helpers.icon "moon", class: "size-[18px] dark:hidden" %>
+      <%= helpers.icon "sun", class: "hidden size-[18px] dark:block" %>
+    </button>
+  </div>
+</header>
+
+<div class="relative grid min-h-[calc(100svh-84px)] place-items-center px-4 py-8">
+  <div class="flex animate-[page-in_0.5s_ease-out] flex-col items-center gap-4 motion-reduce:animate-none">
+    <div class="w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-lg border border-paper-border bg-body p-8 shadow-md">
+      <div class="-mx-6 -mt-6 mb-6 h-1 bg-brand-90"></div>
+      <div class="mb-5 flex justify-center"><%= render BrandComponent.new(size: :card) %></div>
+
+      <%= alerts %>
+
+      <nav class="mb-5 flex border-b-2 border-gray-3 dark:border-dark-4" aria-label="Log in or sign up">
+        <% tabs.each do |tab| %>
+          <%= link_to tab[:label], tab[:href], aria: { current: ("page" if tab[:active]) },
+                      class: [ "-mb-0.5 flex h-9 flex-1 items-center justify-center rounded-t-md border-b-2 px-4 text-sm text-text no-underline hover:bg-hover",
+                               tab[:active] ? "border-teal-6" : "border-transparent" ] %>
+        <% end %>
+      </nav>
+
+      <%= content %>
+    </div>
+
+    <p class="text-xs text-dimmed">
+      Made by
+      <a href="https://github.com/TheP4trik-tech" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1 align-middle text-teal-6 no-underline hover:underline">
+        <%= helpers.icon "brand-github", class: "relative top-px size-3.5" %> TheP4trik-tech
+      </a>
+    </p>
+  </div>
+</div>

@@ -109,6 +109,8 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: |
           bin/rails db:test:prepare
+          # The ERB pages link app/assets/builds/tailwind.css, which is gitignored: build it first
+          bin/rails tailwindcss:build
           bundle exec rspec
 
       - name: Keep screenshots from failed system tests

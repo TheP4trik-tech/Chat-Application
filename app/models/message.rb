@@ -30,7 +30,6 @@ class Message < ApplicationRecord
                               chat_id: chat_id,
                               room_id: room_id,
                               sender_id: sender.id,
-                              # Rooms have many senders; the live payload needs the name like the REST one
                               sender: sender.public_attributes,
                               content: content,
                               created_at: created_at,
@@ -42,8 +41,6 @@ class Message < ApplicationRecord
     Rails.logger.error "Error forwarding message to RabbitMQ: #{e.message}, id: #{id}, #{e.class}"
   end
 
-  # Which inboxes get a copy (see UserInbox): a room message goes to everyone's,
-  # a private one to both participants' (the sender's too, for their other tabs/devices)
   def inbox_routing_keys
     return [ "room.#{room_id}" ] if room_id
 

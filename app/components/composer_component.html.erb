@@ -1,0 +1,27 @@
+<div id="composer" class="glass border-t border-default-border px-3 pt-3 pb-4 sm:px-5"
+     data-controller="composer" data-composer-max-value="<%= max_length %>">
+  <div class="mb-2 flex items-center gap-3 px-1">
+    <div class="h-[5px] flex-1 overflow-hidden rounded-full bg-gray-2 dark:bg-dark-4"
+         role="progressbar" aria-label="Message length" aria-valuemin="0" aria-valuemax="<%= max_length %>" aria-valuenow="0"
+         data-composer-target="meter">
+      <div class="h-full w-0 rounded-full bg-brand-90 transition-[width] duration-150 data-[level=warn]:bg-none data-[level=warn]:bg-orange-6 data-[level=full]:bg-none data-[level=full]:bg-red-6"
+           data-composer-target="bar"></div>
+    </div>
+    <span class="shrink-0 text-[11px] leading-none font-semibold text-dimmed tabular-nums data-[level=full]:text-red-6" data-composer-target="count">0 / <%= max_length %></span>
+  </div>
+
+  <p id="composer-errors" class="mb-2 px-1 text-xs font-semibold text-red-6 empty:hidden"></p>
+
+  <%= form_with model: Message.new, url: @form_url, scope: :message, class: "flex items-end gap-3",
+                data: { composer_target: "form", action: "turbo:submit-end->composer#sent" } do |f| %>
+    <%= f.text_area :content, rows: 1, maxlength: max_length, required: true, placeholder: @placeholder, autofocus: true,
+                    "aria-label": "Message",
+                    class: "input-base min-h-9 max-h-[120px] flex-1 resize-none rounded-xl px-3 py-[5.5px] text-sm leading-[1.55] [field-sizing:content]",
+                    data: { composer_target: "input", action: "input->composer#update keydown->composer#keydown" } %>
+    <button type="submit" disabled aria-label="Send message" data-composer-target="submit"
+            class="grid size-[42px] shrink-0 place-items-center rounded-xl bg-brand-60 text-white transition active:translate-y-px
+                   disabled:cursor-not-allowed disabled:bg-disabled disabled:bg-none disabled:text-disabled-text">
+      <%= helpers.icon "send-2", class: "size-[18px]" %>
+    </button>
+  <% end %>
+</div>

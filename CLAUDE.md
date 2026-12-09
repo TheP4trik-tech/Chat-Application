@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Backend (Rails, repo root)
 - `bin/rails db:create db:migrate` — set up the database (Postgres, via `compose.yml`/`docker-compose up`)
 - `bin/rails s` — run the API server alone (port 3000)
-- `bin/dev` — run backend + frontend + Postgres together via `foreman start -f Procfile.dev` (see Procfile.dev for the three process lines; the backend one explicitly pins `-p 3000` since foreman otherwise auto-offsets ports per process line)
+- `bin/dev` — run backend + frontend + Postgres together via `foreman start -f Procfile.dev` (see Procfile.dev for the four process lines, incl. `css: bin/rails tailwindcss:watch`; the backend one explicitly pins `-p 3000` since foreman otherwise auto-offsets ports per process line)
+- `bin/rails tailwindcss:build` — compile the ERB pages' CSS into `app/assets/builds/tailwind.css` (gitignored). Needed before `rspec` on a fresh checkout (CI does it), otherwise every page spec fails with `Propshaft::MissingAssetError`
 - `bin/rails rabbitmq:declare_inboxes` — create the RabbitMQ inbox queue of every existing user (new users get theirs at signup). There is **no separate worker process** any more: the web server consumes the queues (see Real-time delivery)
 - `bin/rails db:schema:load:cable` — create the `solid_cable_messages` table. `db:migrate` does *not* do this (solid_cable ships only `db/cable_schema.rb`, no migrations)
 - `bundle exec rspec` — run the full test suite (this project uses RSpec exclusively; the Minitest `test/` directory is unused Rails scaffold)
@@ -40,7 +41,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `Room.main` finds-or-creates the "Main" room (also in `db/seeds.rb`), so no seed step is needed; `GET /api/v1/rooms/main` resolves it. Room messages are at `/api/v1/rooms/:room_id/messages` (`RoomMessagesController`); each carries `sender: { id, first_name, last_name }`.
   - `User has_many :sent_messages, dependent: :destroy` — without it the `messages.sender_id` FK blocks deleting an account that posted in a room.
 - **Real-time delivery** (RabbitMQ + ActionCable) is additive — see the section below. The API itself stays plain synchronous REST; RabbitMQ only affects *when* the other participant's browser finds out about a new message, never whether it got saved.
-- **Dev process orchestration** (`Procfile.dev`, run via `bin/dev`) starts Rails, Vite, and Postgres (`docker-compose up`, no `-d`, since foreman expects a foreground process per line) together.
+- **Dev process orchestration** (`Procfile.dev`, run via `bin/dev`) starts Rails, Vite, the Tailwind watcher and Postgres (`docker-compose up`, no `-d`, since foreman expects a foreground process per line) together.
 
 ## Real-time delivery: per-user RabbitMQ inbox queues (as of 2026-12-09)
 
@@ -69,12 +70,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Server-rendered pages on `localhost:3000`, same DB and models as the API. Routes in a `scope module: :web` block in `config/routes.rb`.
 
 - `GET /` (`Web::HomeController`): a mobile User-Agent (`Mobi|Android|iPhone|iPad|iPod`) is redirected to the React app (`config.x.react_app_url`, env `REACT_APP_URL`, default `http://localhost:5173`); a desktop goes to `/room` (logged in) or `/login`.
-- Pages: `/login`, `/signup`, `DELETE /logout`, `/room` (main room) and `/rooms/:id`, `/chats`, `/chats/:id`, `/people` (Start chat / Open chat). Messages are plain form posts (`POST /rooms/:room_id/messages`, `/chats/:chat_id/messages`) answered with a 303 redirect (Turbo Drive needs 303; failed forms render with 422).
+- Pages: `/login`, `/signup`, `DELETE /logout`, `/room` (main room) and `/rooms/:id`, `/chats`, `/chats/:id`, `/people` (Say hi / Open chat).
+- **Look = the React app, copied 1:1** (redesigned 2026-12-10). Stack: **Tailwind** (`tailwindcss-rails`, no Node; source `app/assets/tailwind/application.css`), **ViewComponent** (`app/components`), **Stimulus** (`app/javascript/controllers`), **Turbo**, **rails_icons** (Tabler, the React icon set). When the React design changes, change the ERB version too, and compare both with Playwright screenshots at the same size.
+  - The Tailwind `@theme` holds **Mantine's own palettes** (`teal-6` = `#12b886`; Tailwind's default colours are removed) plus Mantine semantic colours (`body`, `text`, `dimmed`, `default-border`, `teal-light`, `glass`…) written with `light-dark()`, Mantine radii/shadows/breakpoints and per-size line heights. Utilities `bg-brand-{45,60,90,120,135}`, `text-brand`, `bg-hero`, `glass`, `wallpaper`, `input-base` mirror `theme.js`/the React styles.
+  - **Write class names out in full**: Tailwind only generates classes it finds in the source (`"bg-brand-#{deg}"` silently produces nothing; see `ThemeIconComponent::GRADIENTS`).
+  - Dark mode: `<html data-theme>` (inline script in the layout sets it before paint from `localStorage["chattero-theme"]`, else the OS), toggled by `theme_controller.js`; `dark:` variant = `[data-theme=dark]`.
+  - Icons: only the used SVGs are in `app/assets/svg/icons/tabler/{outline,filled}`, copied from `frontend/node_modules/@tabler/icons` (same version as React). Don't run `rails_icons:sync` (~10k files); the gem's `/rails_icons` preview route was removed from `routes.rb`.
+  - Components: `NavbarComponent` (pill nav; the active pill has `view-transition-name: nav-pill`, so with `<meta name="view-transition">` it slides between pages like framer-motion's `layoutId`), `BrandComponent`, `AvatarComponent` (`GRADIENTS` = React `utils/avatar.js`), `BadgeComponent`, `ButtonComponent`, `ThemeIconComponent`, `PageHeaderComponent`, `ConversationComponent` + `ComposerComponent` + `MessageComponent`, `NoticeComponent` (toasts, below the navbar), `AlertComponent`, `AuthCardComponent` (login/signup with Log in / Sign up tabs). Specs in `spec/components` (`render_inline`).
+- **Sending a message** (`Web::PostsMessages` concern): with Turbo the answer is a Turbo Stream that appends `MessageComponent` to `#messages` and clears `#composer-errors` (422 + error text on failure); without JS it's the old 303 redirect + flash. `composer_controller.js` clears the box after success, Enter sends / Shift+Enter newline, character meter (limit read from the `Message` length validation).
+- **One message markup:** `MessageComponent` (id `message_<id>`, `data-sender-id`, `data-created-at`, `data-mine`) is used for the page, the Turbo Stream and, as a blank copy in `<template id="message-template">`, by `inbox.js` for live messages (fills `data-slot`s with `textContent`). Turbo's append replaces an element with the same id, so your own message never shows twice even if the inbox copy arrives first. `conversation_controller.js` adds day separators (also from a `<template>`), grouping (`data-grouped`, same sender < 2 min), slide-in and scrolling. Styling of mine/grouped/room uses Tailwind `group-data-*` / `in-data-show-senders` variants.
 - **`Web::BaseController < ActionController::Base`** (the JSON controllers are `::API`): `protect_from_forgery`, `require_login` (redirect to `/login`, not Devise's `authenticate_user!`), `current_user` from `session[:user_id]` **+ `session[:user_jti]`**: rotating the jti (API logout, password change) also ends ERB sessions. `log_in` calls `reset_session` first (fixation). Password check is Devise's `valid_password?`.
 - `find_chat` raises `RecordNotFound` for non-participants → `public/404.html`, same rule as the API. Message posts reuse the model, so the RabbitMQ publish happens exactly as for the API.
-- **Live updates:** `ApplicationCable::Connection` uses the JWT subprotocol when offered; with no token it falls back to the session user (same jti check). An invalid token never falls back. `app/javascript/inbox.js` (importmap; `@rails/actioncable` pinned to the gem's `actioncable.esm.js`) holds one `InboxChannel` subscription per tab across Turbo navigations, appends messages for the open room/chat (`#messages` `data-room-id`/`data-chat-id`, skips ids already on the page, builds DOM with `textContent` only) and shows "N new messages while you were away" for `backlog` ones. `_message.html.erb` and `buildMessage()` must keep the same markup. Logout is a full page load (`data-turbo=false`) so the socket closes.
-- Times are rendered as `<time datetime>` and turned into the browser's local time by `local_time.js`. Enter sends, Shift+Enter is a newline (`composer.js`).
-- Styles: `app/assets/stylesheets/application.css` (propshaft), same teal/blue palette, `light-dark()` follows the OS theme. Helpers in `app/helpers/web_helper.rb` (`user_avatar` with photo or initials gradient).
+- **Live updates:** `ApplicationCable::Connection` uses the JWT subprotocol when offered; with no token it falls back to the session user (same jti check). An invalid token never falls back. `app/javascript/inbox.js` (importmap; `@rails/actioncable` pinned to the gem's `actioncable.esm.js`) holds one `InboxChannel` subscription per tab across Turbo navigations, appends messages for the open room/chat (`#messages` `data-room-id`/`data-chat-id`, skips ids already on the page) and shows the same "N new messages while you were away" toast as React for `backlog` ones. Logout is a full page load (`data-turbo=false`) so the socket closes.
+- Times: `<time datetime>` + `local_time_controller.js` (formats `message`, `chat`, `day`, `date`, same rules as React `utils/time.js`).
 - Rack-attack throttles `/login` and `/signup` together with the API paths (`THROTTLED_LOGIN_PATHS`, `THROTTLED_SIGNUP_PATHS`).
 - Not in ERB (React only): profile/avatar upload, password change, settings, account deletion.
 - Specs: `spec/requests/web/*` (use `web_login(user)` from `spec/support/auth_helpers.rb`), session fallback in `spec/channels/application_cable/connection_spec.rb`. CSRF spec turns `ActionController::Base.allow_forgery_protection` on in an `around` block (it's off in test).
@@ -133,7 +141,7 @@ Server-rendered pages on `localhost:3000`, same DB and models as the API. Routes
 The teacher's grading: max 20 points. **All four mandatory requirements are needed to pass** (10 pts); each optional one is worth up to 2 pts.
 
 **Mandatory**
-- [x] GUI: React app (mobile/web, port 5173) + ERB desktop app (port 3000, `/` sends phones to React). Done 2026-12-09, waiting for the user's review. Still to confirm with the teacher: does "React web + ERB desktop" count?
+- [x] GUI: React app (mobile, port 5173) + ERB desktop app (port 3000, `/` sends phones to React). Done 2026-12-09. Confirmed by the user 2026-12-09: the teacher's "web + mobile/desktop" means exactly mobile = React, desktop = Rails ERB, so this requirement is met.
 - [x] Login on every frontend against one shared DB: React (JWT) and ERB (session cookie), same `users` table.
 - [x] Opening the app lands in the **main room**; everyone can post, only logged-in users can read.
 - [x] Offline users' messages **wait in their RabbitMQ queue** until they log in and pick them up (per-user inbox queues + "while you were away" toast). Verified on CloudAMQP.
@@ -146,10 +154,20 @@ The teacher's grading: max 20 points. **All four mandatory requirements are need
 - [ ] "Queued" and "delivered" timestamps in the user's timezone (block 3; `queued_at` already travels in the payload)
 - [ ] Sending files/images (block 7; reuse Active Storage)
 
-**Workflow for these blocks** (user's choice): Claude writes the code (backend and React), finishes one block completely (specs, mutation check, Playwright check against the real app, CLAUDE.md), then stops and shows the changes for review before starting the next one.
+**Workflow for these blocks** (user's choice): Claude writes the code (backend, React **and ERB**: both frontends must get every new feature), finishes one block completely (specs, mutation check, Playwright check against the real app, CLAUDE.md), then stops and shows the changes for review before starting the next one. Keep explanations short; tell the user about important changes (security, config, behaviour of existing features).
+
+**State (2026-12-10):** block 5 is committed (`0683f24`). **Not committed yet:** the ERB redesign (Tailwind + ViewComponent + Stimulus + Turbo + rails_icons, see the ERB section; 243 specs green, rubocop + brakeman clean, checked in Playwright against React in light and dark mode), waiting for the user's review. The user's own uncommitted comment removals in `message.rb`, `user.rb`, `routes.rb` are theirs: leave them.
 
 **Next session, in order:**
-1. User reviews block 5 (ERB desktop frontend), then commit it (ask first).
-2. Block 3 (timestamps), block 4 (notifications; also move the React toast below the navbar, as it currently covers the avatar menu while showing), then block 7 (files).
+1. **Block 3: "queued" and "delivered" timestamps** in the user's timezone. `queued_at` (ms) is already in the live payload. Store delivery per recipient (e.g. a `message_receipts` table: `message_id`, `user_id`, `delivered_at`, unique pair), written by `UserInbox#deliver` right after the broadcast/ack (it runs on Bunny's thread: inside `Rails.application.executor.wrap`). Show both times on a message (React `Conversation.jsx` bubble + ERB `MessageComponent`), formatted in the browser (`utils/time.js`, `local_time_controller.js`). **Decided 2026-12-10 (option A):** for room messages each reader sees only their own receipt ("queued 14:02 · delivered 14:05"); no "delivered to N". In ERB the times go into `MessageComponent` (and its live template).
+2. **Block 4: notifications** for messages in a room/chat you aren't viewing: unread badges in the React navbar/Chats list and the ERB sidebar, plus a toast/notice. Both frontends already receive every message through `InboxChannel` (React `useInboxMessages`, ERB `inbox.js` `received`). Also move the React toast below the navbar (it covers the avatar menu).
+3. **Block 7: files/images** in messages: Active Storage like avatars (sniff real bytes with Marcel, size limit, no SVG), message `content` may then be optional when a file is attached (keep the `messages_chat_xor_room` rule), add to the live payload and both frontends.
+4. Optional cleanups: message pagination (all messages load at once), delete the unused `chat_queue` in the CloudAMQP dashboard.
 
-**Loose ends:** the unused `chat_queue` may still exist in CloudAMQP (can be deleted in its dashboard); `frontend/.playwright-mcp/` (test screenshots) is now in `frontend/.gitignore`.
+**Practical notes from earlier sessions:**
+- After changing middleware/initializers/`config/*`, restart Puma (`touch tmp/restart.txt`); controllers/models/views reload by themselves.
+- Playwright MCP may only write screenshots under `frontend/` (use `.playwright-mcp/…`, gitignored). Test users made for a Playwright check go in the dev DB: delete them afterwards (`DELETE /api/v1/users/:id` with the password).
+- Mutation checks: back up the file to the scratchpad first and always restore it, then re-run the full suite.
+- RSpec `let` is lazy: a record only referenced by attribute values (e.g. an email typed into a form) needs `let!`.
+
+**Loose ends:** the unused `chat_queue` may still exist in CloudAMQP (can be deleted in its dashboard).

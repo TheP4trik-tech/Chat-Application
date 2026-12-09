@@ -1,19 +1,32 @@
 <% content_for :title, @room.name %>
-<section class="conversation glass">
-  <header class="conversation-header">
-    <div>
-      <span class="eyebrow">Room</span>
-      <h1># <%= @room.name %></h1>
+<%= render ConversationComponent.new(messages: @messages, current_user: current_user, show_senders: true, room_id: @room.id,
+                                     form_url: room_messages_path(@room), placeholder: "Message everyone...") do |conversation| %>
+  <% conversation.with_header do %>
+    <div class="flex min-w-0 items-center gap-3">
+      <%= render ThemeIconComponent.new(icon: "world", size: 44, icon_size: 24) %>
+      <div class="min-w-0">
+        <p class="truncate font-bold"><%= @room.name == Room::MAIN_NAME ? "Main room" : @room.name %></p>
+        <p class="truncate text-xs text-dimmed">Everyone can write here · only logged-in users can read</p>
+      </div>
     </div>
-    <% if @rooms.size > 1 %>
-      <nav class="room-tabs">
-        <% @rooms.each do |room| %>
-          <%= link_to room.name, room.name == Room::MAIN_NAME ? main_room_path : room_path(room),
-                      class: [ "chip", ("active" if room == @room) ] %>
-        <% end %>
-      </nav>
-    <% end %>
-  </header>
-  <%= render "web/shared/conversation", messages: @messages, show_sender: true, room_id: @room.id,
-             form_url: room_messages_path(@room) %>
-</section>
+    <div class="flex items-center gap-2">
+      <% if @rooms.size > 1 %>
+        <nav class="flex gap-1" aria-label="Rooms">
+          <% @rooms.each do |room| %>
+            <%= link_to room.name, room.name == Room::MAIN_NAME ? main_room_path : room_path(room),
+                        class: [ "rounded-full px-2.5 py-0.5 text-xs font-semibold no-underline",
+                                 room == @room ? "bg-brand-120 text-white" : "border border-default-border text-dimmed hover:bg-hover" ] %>
+          <% end %>
+        </nav>
+      <% end %>
+      <%= render BadgeComponent.new(color: :blue, icon: "users-group", class: "max-sm:hidden") do %>Public room<% end %>
+    </div>
+  <% end %>
+  <% conversation.with_empty_state do %>
+    <div class="flex flex-col items-center gap-2.5 py-[60px] text-center">
+      <%= render ThemeIconComponent.new(icon: "world", size: 72, icon_size: 38) %>
+      <p class="mt-2.5 text-lg font-bold">Be the first to say hi 👋</p>
+      <p class="max-w-[300px] text-sm text-dimmed">Everyone who is logged in can read this room.</p>
+    </div>
+  <% end %>
+<% end %>

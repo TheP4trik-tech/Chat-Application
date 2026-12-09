@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= [ content_for(:title), "Chattero" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="application-name" content="Chattero">
+    <%# Turbo page changes animate with the browser's View Transitions (fade + sliding nav pill) %>
+    <meta name="view-transition" content="same-origin">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%# inbox.js starts the live InboxChannel subscription only when this is present %>
@@ -11,37 +13,42 @@
       <meta name="current-user-id" content="<%= current_user.id %>">
     <% end %>
 
+    <%# Theme before the first paint (no white flash in dark mode): saved choice, else the OS. theme_controller.js toggles it. %>
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem("chattero-theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    </script>
+
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
 
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= current_user ? "app" : "public" %>">
+  <body class="bg-hero relative min-h-svh">
+    <%= yield :backdrop %>
     <% if current_user %>
-      <aside class="sidebar glass">
-        <div class="brand"><span class="brand-mark">C</span> Chattero</div>
-        <nav>
-          <%= nav_link "Main room", main_room_path, controller_name == "rooms" %>
-          <%= nav_link "Chats", chats_path, controller_name == "chats" %>
-          <%= nav_link "People", people_path, controller_name == "people" %>
-        </nav>
-        <div class="sidebar-user">
-          <%= user_avatar(current_user, size: 36) %>
-          <span class="sidebar-name"><%= user_name(current_user) %></span>
-          <%# data-turbo=false: full page load, so the live WebSocket closes with the session %>
-          <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-ghost", form: { data: { turbo: false } } %>
-        </div>
-      </aside>
+      <%# AppPage.jsx AppBackdrop: two soft static blobs behind the app %>
+      <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div class="absolute -top-[18%] -left-[12%] size-[560px] rounded-full bg-[radial-gradient(circle,rgb(18_184_134/0.28),transparent_70%)] blur-[50px]"></div>
+        <div class="absolute -right-[12%] -bottom-[20%] size-[620px] rounded-full bg-[radial-gradient(circle,rgb(76_110_245/0.24),transparent_70%)] blur-[60px]"></div>
+      </div>
+      <%= render NavbarComponent.new(current_user: current_user, active: nav_section) %>
     <% end %>
 
-    <main class="<%= current_user ? "content" : "public-content" %>">
-      <div id="notices">
+    <%# Toasts: below the navbar, top right (flash + "while you were away" from inbox.js) %>
+    <div id="notices" class="pointer-events-none fixed top-20 right-4 z-[200] flex w-[min(440px,calc(100vw-32px))] flex-col gap-2">
+      <% if current_user %>
         <% flash.each do |type, message| %>
-          <div class="notice notice-<%= type == "alert" ? "alert" : "info" %>"><%= message %></div>
+          <%= render NoticeComponent.new(title: message, color: type == "alert" ? :red : :teal,
+                                         icon: type == "alert" ? "x" : "checks") %>
         <% end %>
-      </div>
+      <% end %>
+    </div>
+    <template id="notice-template"><%= render NoticeComponent.new(title: "") %></template>
+
+    <main class="relative z-[1]">
       <%= yield %>
     </main>
   </body>

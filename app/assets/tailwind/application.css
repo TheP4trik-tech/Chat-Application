@@ -1,0 +1,144 @@
+/* ERB desktop frontend. Copies the React app's Mantine theme 1:1: the palettes below are
+   Mantine's own (teal-6 = #12b886, …), so `bg-teal-6` here is the same colour as
+   `color="teal"` in React. Semantic colours switch with the theme via light-dark():
+   <html data-theme="light|dark"> sets color-scheme (theme_controller.js). */
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Only Mantine colours, so a Tailwind default like teal-500 can't sneak in */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-gray-0: #f8f9fa; --color-gray-1: #f1f3f5; --color-gray-2: #e9ecef; --color-gray-3: #dee2e6; --color-gray-4: #ced4da;
+  --color-gray-5: #adb5bd; --color-gray-6: #868e96; --color-gray-7: #495057; --color-gray-8: #343a40; --color-gray-9: #212529;
+  --color-dark-0: #c9c9c9; --color-dark-1: #b8b8b8; --color-dark-2: #828282; --color-dark-3: #696969; --color-dark-4: #424242;
+  --color-dark-5: #3b3b3b; --color-dark-6: #2e2e2e; --color-dark-7: #242424; --color-dark-8: #1f1f1f; --color-dark-9: #141414;
+  --color-teal-0: #e6fcf5; --color-teal-1: #c3fae8; --color-teal-2: #96f2d7; --color-teal-6: #12b886; --color-teal-9: #087f5b;
+  --color-blue-0: #e7f5ff; --color-blue-1: #d0ebff; --color-blue-2: #a5d8ff; --color-blue-6: #228be6; --color-blue-9: #1864ab;
+  --color-red-0: #fff5f5; --color-red-1: #ffe3e3; --color-red-3: #ffa8a8; --color-red-6: #fa5252; --color-red-9: #c92a2a;
+  --color-orange-6: #fd7e14;
+
+  /* Mantine semantic colours (light, dark) */
+  --color-body: light-dark(#fff, #242424);
+  --color-text: light-dark(#000, #c9c9c9);
+  --color-dimmed: light-dark(#868e96, #828282);
+  --color-placeholder: light-dark(#adb5bd, #696969);
+  --color-default: light-dark(#fff, #2e2e2e);
+  --color-default-border: light-dark(#ced4da, #424242);
+  --color-paper-border: light-dark(#dee2e6, #424242);
+  --color-hover: light-dark(#f1f3f5, #3b3b3b);
+  --color-teal-light: light-dark(#c3fae8, rgb(4 64 46));
+  --color-teal-light-hover: light-dark(#96f2d7, rgb(6 89 64));
+  --color-teal-light-color: light-dark(#087f5b, #e6fcf5);
+  --color-blue-light: light-dark(#d0ebff, rgb(12 50 86));
+  --color-blue-light-color: light-dark(#1864ab, #e7f5ff);
+  --color-red-light: light-dark(#ffe3e3, rgb(101 21 21));
+  --color-red-light-color: light-dark(#c92a2a, #fff5f5);
+  --color-bubble: light-dark(#fff, #3b3b3b);
+  --color-glass: light-dark(rgb(255 255 255 / 0.78), rgb(26 27 30 / 0.72));
+  --color-wallpaper: light-dark(rgb(248 250 252 / 0.85), rgb(20 21 24 / 0.85));
+  --color-disabled: light-dark(#e9ecef, #2e2e2e);
+  --color-disabled-text: light-dark(#adb5bd, #696969);
+
+  /* Mantine line heights per text size (xs 1.4, sm 1.45, md 1.55, lg 1.6, xl 1.65) */
+  --text-xs--line-height: 1.4;
+  --text-sm--line-height: 1.45;
+  --text-base--line-height: 1.55;
+  --text-lg--line-height: 1.6;
+  --text-xl--line-height: 1.65;
+
+  /* Mantine radius / shadow scale */
+  --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 32px;
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.05), 0 10px 15px -5px rgb(0 0 0 / 0.05), 0 7px 7px -5px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 1px 3px rgb(0 0 0 / 0.05), 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 1px 3px rgb(0 0 0 / 0.05), 0 28px 23px -7px rgb(0 0 0 / 0.05), 0 12px 12px -7px rgb(0 0 0 / 0.04);
+
+  /* Mantine breakpoints (xs 576, sm 768, md 992) */
+  --breakpoint-xs: 36em;
+  --breakpoint-sm: 48em;
+  --breakpoint-md: 62em;
+  --breakpoint-lg: 75em;
+
+  --animate-aurora-1: aurora-1 14s ease-in-out infinite;
+  --animate-aurora-2: aurora-2 16s ease-in-out infinite;
+  --animate-aurora-3: aurora-3 20s ease-in-out infinite;
+  --animate-bubble-in: bubble-in 0.22s ease-out;
+  --animate-page-in: page-in 0.3s ease-out;
+  --animate-toast-in: toast-in 0.25s ease-out;
+
+  @keyframes aurora-1 { 50% { translate: 40px -30px; } }
+  @keyframes aurora-2 { 50% { translate: -30px 40px; } }
+  @keyframes aurora-3 { 50% { translate: 25px 25px; scale: 1.15; } }
+  @keyframes bubble-in { from { opacity: 0; translate: 0 10px; scale: 0.97; } }
+  @keyframes page-in { from { opacity: 0; translate: 0 12px; } }
+  @keyframes toast-in { from { opacity: 0; translate: 0 -12px; } }
+}
+
+/* The React gradients: brand = teal-6 → blue-6 */
+@utility bg-brand-45 { background-image: linear-gradient(45deg, var(--color-teal-6), var(--color-blue-6)); }
+@utility bg-brand-60 { background-image: linear-gradient(60deg, var(--color-teal-6), var(--color-blue-6)); }
+@utility bg-brand-90 { background-image: linear-gradient(90deg, var(--color-teal-6), var(--color-blue-6)); }
+@utility bg-brand-120 { background-image: linear-gradient(120deg, var(--color-teal-6), var(--color-blue-6)); }
+@utility bg-brand-135 { background-image: linear-gradient(135deg, var(--color-teal-6), var(--color-blue-6)); }
+@utility text-brand {
+  background-image: linear-gradient(45deg, var(--color-teal-6), var(--color-blue-6));
+  background-clip: text;
+  color: transparent;
+}
+/* theme.js heroGradient */
+@utility bg-hero {
+  background: light-dark(linear-gradient(160deg, #e6fbf5 0%, #eef3ff 100%), linear-gradient(160deg, #0d1b17 0%, #0d1324 100%));
+}
+/* theme.js glassSurface */
+@utility glass {
+  background-color: var(--color-glass);
+  backdrop-filter: blur(14px);
+}
+/* Conversation.jsx MessageList: faint dotted wallpaper */
+@utility wallpaper {
+  background-color: var(--color-wallpaper);
+  background-image: radial-gradient(light-dark(rgb(18 184 134 / 0.16), rgb(255 255 255 / 0.06)) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+/* Mantine input: 1px default border, teal border on focus, no outline */
+@utility input-base {
+  background-color: var(--color-default);
+  border: 1px solid var(--color-default-border);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.1s;
+  &:focus, &:focus-within { border-color: var(--color-teal-6); }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+
+  body {
+    background-color: var(--color-body);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::placeholder { color: var(--color-placeholder); }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+
+  /* Mantine's thin scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.2)) transparent; }
+}
+
+/* Turbo page changes: soft cross-fade, the navbar stays put and its active pill slides
+   (the CSS version of framer-motion's layoutId in the React Navbar) */
+@layer components {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+  ::view-transition-group(nav-pill) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(0.3, 1.25, 0.5, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+}

@@ -1,0 +1,53 @@
+<header class="glass sticky top-0 z-[100] flex h-16 items-center border-b border-default-border px-4 sm:px-8 [view-transition-name:navbar]">
+  <div class="flex w-full items-center justify-between gap-4">
+    <%= render BrandComponent.new(size: :nav, href: main_room_path) %>
+
+    <nav class="flex gap-1 rounded-full border border-default-border bg-white/70 p-1 dark:bg-white/4" aria-label="Main">
+      <% links.each do |link| %>
+        <%= link_to link[:href], class: "relative rounded-full px-4 py-[7px] no-underline", aria: { current: ("page" if link[:active]) } do %>
+          <% if link[:active] %>
+            <span class="absolute inset-0 rounded-full bg-brand-120 shadow-[0_4px_14px_rgb(18_184_134/0.3)] [view-transition-name:nav-pill]"></span>
+          <% end %>
+          <span class="relative flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap <%= link[:active] ? "text-white" : "text-dimmed" %>">
+            <%= helpers.icon link[:icon], class: "size-4" %>
+            <span class="hidden sm:inline"><%= link[:label] %></span>
+          </span>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="flex items-center gap-2.5">
+      <button type="button" aria-label="Toggle color scheme" data-controller="theme" data-action="theme#toggle"
+              class="grid size-[34px] place-items-center rounded-full bg-teal-light text-teal-light-color hover:bg-teal-light-hover">
+        <%= helpers.icon "moon", class: "size-[18px] dark:hidden" %>
+        <%= helpers.icon "sun", class: "hidden size-[18px] dark:block" %>
+      </button>
+
+      <div class="relative" data-controller="menu" data-action="click@window->menu#closeOutside keydown.esc@window->menu#close">
+        <button type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false"
+                data-menu-target="button" data-action="menu#toggle" class="flex items-center gap-1.5 rounded-full">
+          <%= render AvatarComponent.new(user: @current_user, size: 36) %>
+          <%= helpers.icon "chevron-down", class: "size-3.5 text-dimmed" %>
+        </button>
+
+        <div role="menu" data-menu-target="panel" hidden
+             class="absolute top-[calc(100%+10px)] right-0 z-[300] w-[220px] rounded-md border border-default-border bg-body p-1 shadow-md">
+          <span class="absolute -top-[5px] right-[22px] size-2.5 rotate-45 border-t border-l border-default-border bg-body"></span>
+          <div class="flex items-center gap-3 px-3 py-2.5">
+            <%= render AvatarComponent.new(user: @current_user, size: 34) %>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold"><%= "#{@current_user.first_name} #{@current_user.last_name}" %></p>
+              <p class="text-xs text-dimmed">Signed in</p>
+            </div>
+          </div>
+          <div class="my-1 border-t border-gray-2 dark:border-dark-4"></div>
+          <%# A full page load (no Turbo), so the live WebSocket closes with the session %>
+          <%= button_to logout_path, method: :delete, form: { data: { turbo: false } }, role: "menuitem",
+                        class: "flex w-full items-center gap-2.5 rounded-sm px-3 py-[7px] text-left text-sm text-red-6 hover:bg-red-light" do %>
+            <%= helpers.icon "logout", class: "size-4" %> Log out
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

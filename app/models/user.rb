@@ -4,17 +4,11 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :recoverable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable, :validatable, :jwt_authenticatable, jwt_revocation_strategy: self
 
-  # SVG is left out on purpose: it can carry scripts. The model check below uses the blob's
-  # content_type, which Active Storage may take from the browser; AvatarsController also
-  # sniffs the real bytes before saving, so a renamed text file can't get in.
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/webp image/gif].freeze
   AVATAR_MAX_SIZE = 2.megabytes
   AVATAR_TYPE_ERROR = "Avatar must be a PNG, JPEG, WebP or GIF image".freeze
 
   validates :first_name, :last_name, presence: true
-
-  # No image library (vips/ImageMagick) is installed, so the original is stored and
-  # the browser crops it round. Removing it falls back to the initials avatar.
   has_one_attached :avatar
   validate :avatar_must_be_a_small_image
 
@@ -24,7 +18,7 @@ class User < ApplicationRecord
   has_many :sent_messages, class_name: "Message", foreign_key: "sender_id", dependent: :destroy
 
   # Their RabbitMQ inbox queue exists from signup, so messages sent before their first
-  # WebSocket connection already wait for them (see UserInbox)
+  # WebSocket connection already wait for them <
   after_create_commit :create_inbox
   after_destroy_commit :delete_inbox
 

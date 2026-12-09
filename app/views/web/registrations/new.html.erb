@@ -1,27 +1,34 @@
 <% content_for :title, "Sign up" %>
-<div class="auth-card glass">
-  <div class="brand big"><span class="brand-mark">C</span> Chattero</div>
-  <h1>Create an account</h1>
-
-  <% if @user.errors.any? %>
-    <div class="notice notice-alert">
-      <% @user.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
-    </div>
+<%= render AuthCardComponent.new(active: :signup) do |card| %>
+  <% card.with_alerts do %>
+    <% if @user.errors.any? %>
+      <%= render AlertComponent.new(color: :red, title: "Something went wrong") do %>
+        <% @user.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+      <% end %>
+    <% end %>
   <% end %>
 
-  <%= form_with model: @user, url: signup_path, scope: :user, class: "stack" do |f| %>
-    <div class="row">
-      <div class="stack grow"><%= f.label :first_name %><%= f.text_field :first_name, required: true %></div>
-      <div class="stack grow"><%= f.label :last_name %><%= f.text_field :last_name, required: true %></div>
+  <%= form_with model: @user, url: signup_path, scope: :user, class: "flex flex-col gap-4" do |f| %>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <%= f.label :first_name, class: field_label_classes %>
+        <%= f.text_field :first_name, required: true, placeholder: "Joe", autocomplete: "given-name", class: field_input_classes %>
+      </div>
+      <div>
+        <%= f.label :last_name, class: field_label_classes %>
+        <%= f.text_field :last_name, required: true, placeholder: "Doe", autocomplete: "family-name", class: field_input_classes %>
+      </div>
     </div>
-    <%= f.label :email %>
-    <%= f.email_field :email, required: true, autocomplete: "email" %>
-    <%= f.label :password %>
-    <%= f.password_field :password, required: true, autocomplete: "new-password" %>
-    <%= f.label :password_confirmation %>
-    <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
-    <%= f.submit "Sign up", class: "btn btn-primary" %>
+    <div>
+      <%= f.label :email, class: field_label_classes %>
+      <%= f.email_field :email, required: true, autocomplete: "email", placeholder: "you@example.com", class: field_input_classes %>
+    </div>
+    <%= render "web/shared/password_field", form: f, name: :password, label: "Password", autocomplete: "new-password" %>
+    <%= render "web/shared/password_field", form: f, name: :password_confirmation, label: "Confirm password", autocomplete: "new-password" %>
+    <%= render ButtonComponent.new(radius: :md, full_width: true) do %>Create account<% end %>
   <% end %>
 
-  <p class="muted">Already have an account? <%= link_to "Log in", login_path %></p>
-</div>
+  <p class="mt-5 text-center text-sm text-dimmed">
+    Already have an account? <%= link_to "Log in", login_path, class: "text-teal-6 no-underline hover:underline" %>
+  </p>
+<% end %>

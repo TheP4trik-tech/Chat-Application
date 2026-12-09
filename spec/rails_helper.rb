@@ -8,6 +8,7 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
 require 'rspec/rails'
+require 'view_component/test_helpers'
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
@@ -48,6 +49,8 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   # `travel` / `travel_to` / `freeze_time`, e.g. for JWT expiry specs
   config.include ActiveSupport::Testing::TimeHelpers
+  # spec/components: render_inline(SomeComponent.new(...)) returns the HTML as Nokogiri
+  config.include ViewComponent::TestHelpers, type: :component
 
   # Message's after_create_commit publishes to the real CloudAMQP queue, and it runs in
   # transactional specs too. Stub it everywhere; specs about publishing set their own `allow`.

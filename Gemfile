@@ -93,3 +93,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+gem "tailwindcss-rails", "~> 4.7"
+gem "rails_icons", "~> 1.10"
+gem "view_component", "~> 4.25"

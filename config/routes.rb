@@ -18,7 +18,6 @@ Rails.application.routes.draw do
   end
 
   # ERB desktop frontend (app/controllers/web): HTML pages with a session cookie login.
-  # Same database and models as the API; the React app on :5173 keeps using /api/v1 + JWT.
   scope module: :web do
     root "home#index"
 
@@ -41,7 +40,6 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :users, only: [ :index, :show, :update, :destroy ] do
-        # PUT (multipart, field "avatar") uploads/replaces, DELETE goes back to initials
         resource :avatar, only: [ :update, :destroy ]
       end
       resources :chats, only: [ :index, :show, :create ] do

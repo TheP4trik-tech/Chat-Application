@@ -1,16 +1,24 @@
 <% content_for :title, "Log in" %>
-<div class="auth-card glass">
-  <div class="brand big"><span class="brand-mark">C</span> Chattero</div>
-  <h1>Welcome back</h1>
-  <p class="muted">Log in to the desktop app. Same account as the web app.</p>
-
-  <%= form_with url: login_path, class: "stack" do |f| %>
-    <%= f.label :email %>
-    <%= f.email_field :email, value: params[:email], required: true, autofocus: true, autocomplete: "email" %>
-    <%= f.label :password %>
-    <%= f.password_field :password, required: true, autocomplete: "current-password" %>
-    <%= f.submit "Log in", class: "btn btn-primary" %>
+<%= render AuthCardComponent.new(active: :login) do |card| %>
+  <% card.with_alerts do %>
+    <% if flash[:alert] %>
+      <%= render AlertComponent.new(color: :red, title: "Something went wrong") do %><%= flash[:alert] %><% end %>
+    <% elsif flash[:notice] %>
+      <%= render AlertComponent.new(color: :blue) do %><%= flash[:notice] %><% end %>
+    <% end %>
   <% end %>
 
-  <p class="muted">No account yet? <%= link_to "Sign up", signup_path %></p>
-</div>
+  <%= form_with url: login_path, class: "flex flex-col gap-4" do |f| %>
+    <div>
+      <%= f.label :email, "Email", class: field_label_classes %>
+      <%= f.email_field :email, value: params[:email], required: true, autofocus: true, autocomplete: "email",
+                                placeholder: "you@example.com", class: field_input_classes %>
+    </div>
+    <%= render "web/shared/password_field", form: f, name: :password, label: "Password", autocomplete: "current-password" %>
+    <%= render ButtonComponent.new(radius: :md, full_width: true) do %>Log in<% end %>
+  <% end %>
+
+  <p class="mt-5 text-center text-sm text-dimmed">
+    Don't have an account? <%= link_to "Sign up", signup_path, class: "text-teal-6 no-underline hover:underline" %>
+  </p>
+<% end %>

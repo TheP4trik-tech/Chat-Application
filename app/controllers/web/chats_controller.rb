@@ -14,7 +14,7 @@ module Web
     def show
       @chat = find_chat(params[:id])
       @other_user = @chat.users.find { |user| user != current_user }
-      @messages = @chat.messages.order(:created_at, :id)
+      @messages = @chat.messages.includes(sender: { avatar_attachment: :blob }).order(:created_at, :id)
     end
 
     # "Open chat" from People: reuses the existing chat with that person, like the API

@@ -1,0 +1,19 @@
+<%= tag.div id: dom_id_value,
+            class: "message group flex flex-col items-start mt-2.5 data-grouped:mt-0.5 data-mine:items-end in-data-show-senders:not-data-mine:pl-9",
+            data: { message: true, message_id: message.id, sender_id: message.sender_id,
+                    created_at: message.created_at&.iso8601(3), mine: (true if mine?) } do %>
+  <div class="mb-1 -ml-9 hidden items-center gap-2 in-data-show-senders:flex group-data-mine:hidden! group-data-grouped:hidden!">
+    <span data-slot="avatar"><%= render AvatarComponent.new(user: sender, size: 28) %></span>
+    <span class="text-xs font-bold text-dimmed" data-slot="sender-name"><%= "#{sender.first_name} #{sender.last_name}" %></span>
+  </div>
+  <div class="max-w-[min(75%,520px)] rounded-[18px_18px_18px_6px] border border-default-border bg-bubble px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]
+              group-data-mine:rounded-[18px_18px_6px_18px] group-data-mine:border-0 group-data-mine:bg-brand-135 group-data-mine:text-white group-data-mine:shadow-[0_4px_14px_rgb(18_184_134/0.22)]">
+    <p class="text-sm whitespace-pre-wrap break-words" data-slot="content"><%= message.content %></p>
+  </div>
+  <div class="mt-[3px] flex items-center gap-[3px] px-1.5">
+    <%= tag.time message.created_at&.strftime("%H:%M"), datetime: message.created_at&.iso8601,
+                 class: "text-[11px] leading-none text-dimmed",
+                 data: { controller: "local-time", local_time_format_value: "message", slot: "time" } %>
+    <%= helpers.icon "checks", class: "hidden size-[13px] text-teal-6 group-data-mine:block" %>
+  </div>
+<% end %>
