@@ -4,8 +4,10 @@ module Api
       def index
         chats = Chat.where(sender_id: current_user.id).or(Chat.where(recipient_id: current_user.id))
                     .includes(:sender, :recipient)
+        # One query for every chat's newest message instead of one query per chat (N+1)
+        last_messages = last_messages_by_chat_id(chats.map(&:id))
         # Newest activity first
-        sorted = chats.map { |chat| chat_json(chat) }
+        sorted = chats.map { |chat| chat_json(chat, last_message: last_messages[chat.id]) }
                       .sort_by { |json| json[:last_message]&.dig(:created_at) || json[:created_at] }
                       .reverse
         render json: { chats: sorted }
@@ -41,9 +43,17 @@ module Api
         chat if chat&.users&.include?(current_user)
       end
 
-      def chat_json(chat)
+      # Postgres DISTINCT ON keeps the first row per chat_id in the ORDER BY, i.e. the newest message.
+      def last_messages_by_chat_id(chat_ids)
+        Message.where(chat_id: chat_ids)
+               .select("DISTINCT ON (chat_id) *")
+               .order(:chat_id, created_at: :desc, id: :desc)
+               .index_by(&:chat_id)
+      end
+
+      # index passes last_message in (preloaded); show/create load it here (one chat, one query)
+      def chat_json(chat, last_message: last_messages_by_chat_id([ chat.id ])[chat.id])
         other_user = chat.users.find { |user| user.id != current_user.id }
-        last_message = chat.messages.order(:created_at).last
         {
           id: chat.id,
           other_user: { id: other_user.id, first_name: other_user.first_name, last_name: other_user.last_name },

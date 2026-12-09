@@ -8,9 +8,28 @@ RSpec.describe "Api::V1::Users", type: :request do
       get "/api/v1/users/#{user.id}", headers: auth_headers_for(user)
       expect(response).to have_http_status(:ok)
     end
-    it "returns the user" do
+    it "returns your own profile including your email" do
       get "/api/v1/users/#{user.id}", headers: auth_headers_for(user)
-      expect(response.body).to include(user.id.to_s)
+
+      expect(response.parsed_body["user"]).to include("id" => user.id, "email" => user.email)
+    end
+
+    it "does not reveal another user's email" do
+      other_user = create(:user)
+
+      get "/api/v1/users/#{other_user.id}", headers: auth_headers_for(user)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["user"]["id"]).to eq(other_user.id)
+      expect(response.parsed_body["user"]).not_to have_key("email")
+    end
+
+    it "does not let PATCH change the email (only names are permitted)" do
+      patch "/api/v1/users/#{user.id}", params: { user: { first_name: "New", email: "hijack@example.com" } },
+                                        headers: auth_headers_for(user)
+
+      expect(user.reload.email).not_to eq("hijack@example.com")
+      expect(user.first_name).to eq("New")
     end
     it "updates the user" do
       patch "/api/v1/users/#{user.id}", params: { user: { first_name: "new name" } }, headers: auth_headers_for(user)
@@ -121,14 +140,22 @@ RSpec.describe "Api::V1::Users", type: :request do
 
       expect(response).to have_http_status(:ok)
     end
-    it "returns all users, expect the one who made request" do
+    it "returns every other user, but not the one making the request" do
       user2 = create(:user)
-      patch "/api/v1/users/#{user2.id}", params: {
-        user: { email: "new@example.com", password: "password123", first_name: "A", last_name: "B" }
-      }, headers: auth_headers_for(user)
+      user3 = create(:user)
 
       get "/api/v1/users", headers: auth_headers_for(user)
-      expect(response.body).to include(user2.id.to_s)
+
+      ids = response.parsed_body["users"].map { |u| u["id"] }
+      expect(ids).to contain_exactly(user2.id, user3.id)
+    end
+
+    it "does not reveal anyone's email" do
+      create(:user)
+
+      get "/api/v1/users", headers: auth_headers_for(user)
+
+      expect(response.parsed_body["users"]).to all(satisfy { |u| !u.key?("email") })
     end
   end
 end

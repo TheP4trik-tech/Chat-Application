@@ -46,6 +46,14 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = true
 
   config.include FactoryBot::Syntax::Methods
+  # `travel` / `travel_to` / `freeze_time`, e.g. for JWT expiry specs
+  config.include ActiveSupport::Testing::TimeHelpers
+
+  # Message's after_create_commit publishes to the real CloudAMQP queue, and it runs in
+  # transactional specs too. Stub it everywhere; specs about publishing set their own `allow`.
+  config.before do
+    allow(RabbitmqPublisher).to receive(:new).and_return(instance_double(RabbitmqPublisher, publish: nil))
+  end
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

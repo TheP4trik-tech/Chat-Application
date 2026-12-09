@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   Alert,
@@ -16,15 +17,23 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core'
-import { IconAlertCircleFilled, IconBrandGithub, IconMessageCircle2Filled } from '@tabler/icons-react'
+import { IconAlertCircleFilled, IconBrandGithub, IconInfoCircleFilled, IconMessageCircle2Filled } from '@tabler/icons-react'
 import NewtonsCradleLoader from '../components/NewtonsCradleLoader.jsx'
 import PublicNavbar from '../components/PublicNavbar.jsx'
 import AuroraBackground from '../components/AuroraBackground.jsx'
 import { heroGradient } from '../theme.js'
 import { textGradient } from '../utils/textGradient.js'
 
+// Why the user was sent here (?reason=...), set by apiFetch on a 401 and by Profile after a password change
+const SESSION_NOTICES = {
+  expired: 'Your session has ended. Please log in again.',
+  password_changed: 'Your password was changed. Please log in with your new password.',
+}
+
 function AuthPage() {
   const prefersReducedMotion = useReducedMotion()
+  const [searchParams] = useSearchParams()
+  const [notice, setNotice] = useState(SESSION_NOTICES[searchParams.get('reason')] ?? null)
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -104,6 +113,19 @@ function AuthPage() {
                   Chattero
                 </Title>
               </Group>
+
+              {notice && !error && (
+                <Alert
+                  variant="light"
+                  color="blue"
+                  icon={<IconInfoCircleFilled size={18} />}
+                  withCloseButton
+                  onClose={() => setNotice(null)}
+                  mb="md"
+                >
+                  {notice}
+                </Alert>
+              )}
 
               {error && (
                 <Alert

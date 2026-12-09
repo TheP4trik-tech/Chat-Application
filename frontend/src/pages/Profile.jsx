@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Alert, Badge, Box, Button, Group, Paper, PasswordInput, SimpleGrid, Stack, Skeleton, TextInput, Title } from '@mantine/core'
 import { IconAlertCircleFilled, IconCalendar, IconCircleCheckFilled, IconKey, IconMail, IconUserEdit } from '@tabler/icons-react'
 import { apiFetch } from '../api.js'
-import { getCurrentUser } from '../utils/currentUser.js'
+import { clearSession, getCurrentUser } from '../utils/currentUser.js'
 import { formatDate } from '../utils/time.js'
 import { PageHeader, PageShell, SectionCard } from '../components/AppPage.jsx'
 import { glassSurface } from '../theme.js'
@@ -22,7 +22,6 @@ function Profile() {
     const [newPassword, setNewPassword] = useState('')
     const [newPasswordConfirmation, setNewPasswordConfirmation] = useState('')
     const [passwordError, setPasswordError] = useState(null)
-    const [passwordSuccess, setPasswordSuccess] = useState(false)
     const [isSavingPassword, setIsSavingPassword] = useState(false)
 
     useEffect(() => {
@@ -71,7 +70,6 @@ function Profile() {
     const handlePasswordSubmit = async (e) => {
         e.preventDefault()
         setPasswordError(null)
-        setPasswordSuccess(false)
         setIsSavingPassword(true)
 
         try {
@@ -89,10 +87,10 @@ function Profile() {
             const data = await response.json()
 
             if (response.ok) {
-                setPasswordSuccess(true)
-                setCurrentPassword('')
-                setNewPassword('')
-                setNewPasswordConfirmation('')
+                // The server revoked every token of this user (all devices), so this
+                // session is over too: log out and ask for the new password
+                clearSession()
+                window.location.href = '/auth?reason=password_changed'
             } else {
                 setPasswordError(data.errors?.join(', ') || 'Could not update your password.')
             }
@@ -190,12 +188,6 @@ function Profile() {
                                     {passwordError}
                                 </Alert>
                             )}
-                            {passwordSuccess && (
-                                <Alert variant="light" color="teal" icon={<IconCircleCheckFilled size={18} />} withCloseButton onClose={() => setPasswordSuccess(false)}>
-                                    Your password has been updated.
-                                </Alert>
-                            )}
-
                             <form onSubmit={handlePasswordSubmit}>
                                 <Stack gap="md">
                                     <PasswordInput

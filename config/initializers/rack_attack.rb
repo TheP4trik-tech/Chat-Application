@@ -19,14 +19,14 @@ end
 Rack::Attack.blocklist("allow2ban login scrapers") do |req|
   Rack::Attack::Allow2Ban.filter(req.ip, maxretry: 50, findtime: 1.minute, bantime: 1.hour) do
     # The count for the IP is incremented if the return value is truthy.
-    req.path == "/login" and req.post?
+    req.path == "/api/v1/login" and req.post?
   end
 end
 ## limiting logins
 Rack::Attack.throttle("logins/ip", limit: 5, period: 60) do |req|
   req.ip if req.post? && req.path == "/api/v1/login"
 end
-Rack::Attack.throttle("logins/ip", limit: 20, period: 1.hour) do |req|
+Rack::Attack.throttle("logins/ip_hourly", limit: 20, period: 1.hour) do |req|
   req.ip if req.post? && req.path == "/api/v1/login"
 end
 ## limiting signups

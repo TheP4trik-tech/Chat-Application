@@ -9,6 +9,7 @@ RSpec.describe "Api::V1 authentication requirement", type: :request do
       [ :get, "/api/v1/users" ],
       [ :get, "/api/v1/users/#{user.id}" ],
       [ :patch, "/api/v1/users/#{user.id}" ],
+      [ :delete, "/api/v1/users/#{user.id}" ],
       [ :get, "/api/v1/chats" ],
       [ :get, "/api/v1/chats/#{chat.id}" ],
       [ :post, "/api/v1/chats" ],
